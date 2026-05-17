@@ -31,7 +31,6 @@ def db_session(sqlite_db_url) -> Iterator[Session]:
 @pytest.fixture()
 def client(sqlite_db_url) -> Iterator[TestClient]:
     """API integration test client. Test başına izole SQLite kullanır."""
-    from fastapi import FastAPI
 
     # Temiz bir engine + Base
     import src.db as db_mod
@@ -48,7 +47,8 @@ def client(sqlite_db_url) -> Iterator[TestClient]:
     db_mod.Base.metadata.create_all(bind=test_engine)
 
     # main'i import et, get_db override et
-    from src.main import app, get_db as real_get_db  # noqa: F401
+    from src.main import app  # noqa: F401
+    from src.main import get_db as real_get_db
 
     def override_get_db() -> Iterator[Session]:
         s = TestSessionLocal()

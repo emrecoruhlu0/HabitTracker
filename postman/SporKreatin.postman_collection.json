@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "SporKreatin Takip",
+    "_postman_id": "c0a8f0e2-1234-4abc-9def-000000000001",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Newman ile CI'da kosturulacak smoke + happy-path testleri."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "today", "value": "2026-05-17" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{base_url}}/health" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+        ]}
+      }]
+    },
+    {
+      "name": "Upsert entry (today)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/entries/{{today}}",
+        "body": { "mode": "raw", "raw": "{ \"sport\": true, \"creatine\": true }" }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "const j = pm.response.json();",
+          "pm.test('returns sport=true', () => pm.expect(j.sport).to.eql(true));",
+          "pm.test('returns creatine=true', () => pm.expect(j.creatine).to.eql(true));"
+        ]}
+      }]
+    },
+    {
+      "name": "Get entry (today)",
+      "request": { "method": "GET", "url": "{{base_url}}/entries/{{today}}" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('persisted', () => pm.expect(pm.response.json().sport).to.eql(true));"
+        ]}
+      }]
+    },
+    {
+      "name": "List entries",
+      "request": { "method": "GET", "url": "{{base_url}}/entries" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "pm.test('array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+          "pm.test('has today', () => pm.expect(pm.response.json().some(e => e.date === pm.variables.get('today'))).to.eql(true));"
+        ]}
+      }]
+    },
+    {
+      "name": "Stats",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/stats?today={{today}}",
+          "host": ["{{base_url}}"],
+          "path": ["stats"],
+          "query": [{ "key": "today", "value": "{{today}}" }]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('200 OK', () => pm.response.to.have.status(200));",
+          "const j = pm.response.json();",
+          "pm.test('has creatine_streak', () => pm.expect(j).to.have.property('creatine_streak'));",
+          "pm.test('streak >= 1', () => pm.expect(j.creatine_streak).to.be.at.least(1));"
+        ]}
+      }]
+    },
+    {
+      "name": "Delete entry (today)",
+      "request": { "method": "DELETE", "url": "{{base_url}}/entries/{{today}}" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+        ]}
+      }]
+    }
+  ]
+}

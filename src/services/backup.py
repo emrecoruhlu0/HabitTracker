@@ -1,6 +1,6 @@
 import json
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import boto3
 from botocore.client import Config
@@ -38,7 +38,7 @@ def upload_backup(entries: Iterable[Entry]) -> BackupOut:
     ]
     payload = json.dumps({"entries": items}, indent=2).encode("utf-8")
 
-    key = f"backups/{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.json"
+    key = f"backups/{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}.json"
     s3 = _client()
     s3.put_object(Bucket=bucket, Key=key, Body=payload, ContentType="application/json")
 

@@ -68,4 +68,4 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]
-ignore = ["E501"]
+ignore = ["E501", "B008"]  # B008: FastAPI Depends() pattern

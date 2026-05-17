@@ -28,8 +28,8 @@ def pg_engine():
             url = pg.get_connection_url().replace("postgresql+psycopg2", "postgresql")
             url = url.replace("postgresql://", "postgresql+psycopg2://")
             engine = create_engine(url, future=True)
-            from src.db import Base
             import src.models  # noqa: F401
+            from src.db import Base
 
             Base.metadata.create_all(bind=engine)
             yield engine

@@ -1,0 +1,33 @@
+replicaCount: 2
+
+image:
+  repository: sporkreatin
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8000
+  nodePort: 30080
+
+config:
+  S3_ENDPOINT_URL: "http://localstack:4566"
+  S3_REGION: "us-east-1"
+  S3_BUCKET: "sporkreatin-backups"
+  OTEL_ENABLED: "false"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
+  OTEL_SERVICE_NAME: "sporkreatin"
+
+secret:
+  DATABASE_URL: "postgresql+psycopg2://sporkreatin:sporkreatin@postgres:5432/sporkreatin"
+  S3_ACCESS_KEY: "test"
+  S3_SECRET_KEY: "test"
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
