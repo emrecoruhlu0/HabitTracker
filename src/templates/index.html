@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>SporKreatin Takip</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; }
+  .row { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; padding: .25rem .5rem; border-radius: 4px; }
+  .row:hover { background: #f4f4f4; }
+  input[type="date"] { padding: .25rem; }
+  button { padding: .35rem .75rem; cursor: pointer; }
+  .marker { display: inline-block; width: 1.5rem; text-align: center; }
+  .on { color: #2a9d3f; font-weight: bold; }
+  .off { color: #bbb; }
+  #stats { background: #f8f8f8; padding: .75rem; border-radius: 6px; margin: 1rem 0; }
+  #stats span { display: inline-block; margin-right: 1rem; }
+</style>
+</head>
+<body>
+<h1>SporKreatin Takip</h1>
+
+<div id="stats">
+  <span data-test="creatine-streak">Kreatin streak: <b id="cs">0</b></span>
+  <span data-test="weekly-sport-streak">Haftalık spor streak: <b id="ws">0</b></span>
+  <span data-test="best-week">En iyi: <b id="bs">0</b></span>
+</div>
+
+<form id="add-form">
+  <input type="date" id="day" required>
+  <label><input type="checkbox" id="sport"> 💪 Spor</label>
+  <label><input type="checkbox" id="creatine"> 💊 Kreatin</label>
+  <button type="submit" data-test="save-btn">Kaydet</button>
+  <button type="button" id="backup-btn" data-test="backup-btn">Yedek Al</button>
+</form>
+
+<div id="list" data-test="entry-list">
+  {% for e in entries %}
+  <div class="row" data-date="{{ e.date }}">
+    <span>{{ e.date }}</span>
+    <span class="marker {{ 'on' if e.sport else 'off' }}">💪</span>
+    <span class="marker {{ 'on' if e.creatine else 'off' }}">💊</span>
+  </div>
+  {% endfor %}
+</div>
+
+<p id="backup-result"></p>
+
+<script>
+async function refresh() {
+  const list = document.getElementById('list');
+  const entries = await (await fetch('/entries')).json();
+  list.innerHTML = entries.map(e =>
+    `<div class="row" data-date="${e.date}">
+       <span>${e.date}</span>
+       <span class="marker ${e.sport ? 'on' : 'off'}">💪</span>
+       <span class="marker ${e.creatine ? 'on' : 'off'}">💊</span>
+     </div>`
+  ).join('');
+  const stats = await (await fetch('/stats')).json();
+  document.getElementById('cs').textContent = stats.creatine_streak;
+  document.getElementById('ws').textContent = stats.weekly_sport_streak;
+  document.getElementById('bs').textContent = stats.best_weekly_sport_streak;
+}
+
+document.getElementById('add-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const day = document.getElementById('day').value;
+  const sport = document.getElementById('sport').checked;
+  const creatine = document.getElementById('creatine').checked;
+  await fetch(`/entries/${day}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sport, creatine })
+  });
+  await refresh();
+});
+
+document.getElementById('backup-btn').addEventListener('click', async () => {
+  const res = await fetch('/backup', { method: 'POST' });
+  if (!res.ok) {
+    document.getElementById('backup-result').textContent = 'Yedek başarısız';
+    return;
+  }
+  const data = await res.json();
+  document.getElementById('backup-result').setAttribute('data-test', 'backup-result');
+  document.getElementById('backup-result').textContent = `Yedek: ${data.key} (${data.entry_count} kayıt)`;
+});
+
+refresh();
+</script>
+</body>
+</html>

@@ -1,3 +1,38 @@
 .claude/
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+*.log
+
+# Project
+node_modules/
+.k6-results/
+
+# Course material (kept locally only)
+*.pdf
+!docs/final-report.pdf
+!docs/slides.pdf

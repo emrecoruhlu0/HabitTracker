@@ -1,0 +1,67 @@
+from collections.abc import Iterator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+
+@pytest.fixture()
+def sqlite_db_url(tmp_path) -> str:
+    return f"sqlite:///{tmp_path / 'test.db'}"
+
+
+@pytest.fixture()
+def db_session(sqlite_db_url) -> Iterator[Session]:
+    import src.models  # noqa: F401 — register Entry on Base
+    from src.db import Base
+
+    engine = create_engine(sqlite_db_url, connect_args={"check_same_thread": False}, future=True)
+    Base.metadata.create_all(bind=engine)
+    SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+
+
+@pytest.fixture()
+def client(sqlite_db_url) -> Iterator[TestClient]:
+    """API integration test client. Test başına izole SQLite kullanır."""
+    from fastapi import FastAPI
+
+    # Temiz bir engine + Base
+    import src.db as db_mod
+    import src.models  # noqa: F401
+
+    test_engine = create_engine(
+        sqlite_db_url, connect_args={"check_same_thread": False}, future=True
+    )
+    TestSessionLocal = sessionmaker(
+        bind=test_engine, autoflush=False, autocommit=False, future=True
+    )
+
+    # Tabloyu yarat
+    db_mod.Base.metadata.create_all(bind=test_engine)
+
+    # main'i import et, get_db override et
+    from src.main import app, get_db as real_get_db  # noqa: F401
+
+    def override_get_db() -> Iterator[Session]:
+        s = TestSessionLocal()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    app.dependency_overrides[real_get_db] = override_get_db
+
+    with TestClient(app) as c:
+        yield c
+
+    app.dependency_overrides.clear()
+    db_mod.Base.metadata.drop_all(bind=test_engine)
+    test_engine.dispose()
