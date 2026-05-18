@@ -1,4 +1,9 @@
-"""Playwright E2E senaryoları — şartname 3-5 senaryo istiyor, burada 4 var."""
+"""Playwright E2E senaryoları (yeni takvim UI'ı için).
+
+Şartname: 3-5 senaryo. Burada 5 senaryo var.
+"""
+
+from datetime import date
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -6,51 +11,82 @@ from playwright.sync_api import Page, expect
 pytestmark = pytest.mark.e2e
 
 
-def test_homepage_loads(page: Page, base_url: str):
+def _today_key() -> str:
+    return date.today().isoformat()
+
+
+def test_homepage_loads_with_calendar(page: Page, base_url: str):
     page.goto(base_url)
-    expect(page.locator("h1")).to_contain_text("SporKreatin")
-    expect(page.locator("[data-test='entry-list']")).to_be_visible()
+    expect(page.locator("h1")).to_contain_text("Spor & Kreatin Takip")
+    expect(page.locator("[data-test='days-grid']")).to_be_visible()
+    expect(page.locator("[data-test='cal-title']")).not_to_be_empty()
+    # 5 stat kartı görünmeli
+    for stat in [
+        "stat-week-goal",
+        "stat-sport-streak",
+        "stat-creatine-streak",
+        "stat-month-totals",
+        "stat-best-streak",
+    ]:
+        expect(page.locator(f"[data-test='{stat}']")).to_be_visible()
 
 
-def test_add_entry_and_persists(page: Page, base_url: str):
+def test_toggle_today_persists(page: Page, base_url: str):
     page.goto(base_url)
-    page.fill("#day", "2026-05-17")
-    page.check("#sport")
-    page.check("#creatine")
-    page.click("[data-test='save-btn']")
+    today = _today_key()
 
-    row = page.locator("[data-date='2026-05-17']")
-    expect(row).to_be_visible()
-    expect(row.locator(".marker.on")).to_have_count(2)
+    sport = page.locator(f"[data-test='mark-sport-{today}']")
+    creatine = page.locator(f"[data-test='mark-creatine-{today}']")
 
+    expect(sport).to_be_visible()
+    sport.click()
+    creatine.click()
+
+    # CSS class 'active' eklenmiş olmalı
+    expect(sport).to_have_class(__import__("re").compile(r"\bactive\b"))
+    expect(creatine).to_have_class(__import__("re").compile(r"\bactive\b"))
+
+    # Reload → state korunmuş olmalı
     page.reload()
-    expect(page.locator("[data-date='2026-05-17']")).to_be_visible()
+    sport_after = page.locator(f"[data-test='mark-sport-{today}']")
+    creatine_after = page.locator(f"[data-test='mark-creatine-{today}']")
+    expect(sport_after).to_have_class(__import__("re").compile(r"\bactive\b"))
+    expect(creatine_after).to_have_class(__import__("re").compile(r"\bactive\b"))
+
+    # Temizle (sport+creatine kapat)
+    sport_after.click()
+    creatine_after.click()
 
 
-def test_streak_counter_increments(page: Page, base_url: str):
-    from datetime import date, timedelta
-
+def test_month_navigation(page: Page, base_url: str):
     page.goto(base_url)
-    base_day = date(2026, 6, 10)
+    initial_title = page.locator("[data-test='cal-title']").inner_text()
 
-    for offset in range(3):
-        d = (base_day - timedelta(days=offset)).isoformat()
-        page.fill("#day", d)
-        page.uncheck("#sport") if page.is_checked("#sport") else None
-        if not page.is_checked("#creatine"):
-            page.check("#creatine")
-        page.click("[data-test='save-btn']")
-        page.wait_for_timeout(150)
+    page.locator("[data-test='month-nav-prev']").click()
+    prev_title = page.locator("[data-test='cal-title']").inner_text()
+    assert prev_title != initial_title
 
-    # Stats today=2026-06-10 ile çağrılmıyor ama widget kendi tarih anlayışını kullanır.
-    # Yine de en az 1 streak olmalı (en güncel kayıt için).
-    stats_text = page.locator("[data-test='creatine-streak']").inner_text()
-    assert "Kreatin streak" in stats_text
-    # Streak >= 1 (UI bugünden geri sayar, bu test bugünün tarihine göre değişir)
-    # Daha güvenli check: en az 3 kayıt görünmeli
-    expect(page.locator("[data-date='2026-06-08']")).to_be_visible()
-    expect(page.locator("[data-date='2026-06-09']")).to_be_visible()
-    expect(page.locator("[data-date='2026-06-10']")).to_be_visible()
+    page.locator("[data-test='month-nav-today']").click()
+    back_title = page.locator("[data-test='cal-title']").inner_text()
+    assert back_title == initial_title
+
+    page.locator("[data-test='month-nav-next']").click()
+    next_title = page.locator("[data-test='cal-title']").inner_text()
+    assert next_title != initial_title
+
+
+def test_theme_toggle_persists(page: Page, base_url: str):
+    page.goto(base_url)
+    body = page.locator("body")
+    initial = body.get_attribute("data-theme")
+    page.locator("[data-test='theme-toggle']").click()
+    after = body.get_attribute("data-theme")
+    assert initial != after
+
+    # localStorage'a yazıldı mı, reload sonrası kalıcı mı?
+    page.reload()
+    persisted = page.locator("body").get_attribute("data-theme")
+    assert persisted == after
 
 
 def test_metrics_endpoint_exposed(page: Page, base_url: str):

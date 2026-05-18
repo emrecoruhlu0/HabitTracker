@@ -2,92 +2,737 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>SporKreatin Takip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spor & Kreatin Takip</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-  h1 { font-size: 1.5rem; }
-  .row { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; padding: .25rem .5rem; border-radius: 4px; }
-  .row:hover { background: #f4f4f4; }
-  input[type="date"] { padding: .25rem; }
-  button { padding: .35rem .75rem; cursor: pointer; }
-  .marker { display: inline-block; width: 1.5rem; text-align: center; }
-  .on { color: #2a9d3f; font-weight: bold; }
-  .off { color: #bbb; }
-  #stats { background: #f8f8f8; padding: .75rem; border-radius: 6px; margin: 1rem 0; }
-  #stats span { display: inline-block; margin-right: 1rem; }
+  :root {
+    --bg: #0f1419;
+    --card: #1a2129;
+    --text: #e6e6e6;
+    --muted: #8a93a0;
+    --border: #2a333d;
+    --accent-sport: #ff7a45;
+    --accent-creatine: #4ade80;
+    --today: #3b82f6;
+    --hover: #232c36;
+    --danger: #ef4444;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e2e8f0;
+    --accent-sport: #ea580c;
+    --accent-creatine: #16a34a;
+    --today: #2563eb;
+    --hover: #f1f5f9;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  h1 { font-size: 24px; font-weight: 600; }
+  .icon-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: var(--hover); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .stat-card.goal-hit { border-color: var(--accent-sport); }
+  .stat-card.goal-hit .stat-value { color: var(--accent-sport); }
+  .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; }
+  .stat-value .unit { font-size: 13px; color: var(--muted); font-weight: 400; }
+
+  .calendar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .cal-title { font-size: 18px; font-weight: 600; }
+  .cal-nav { display: flex; gap: 8px; align-items: center; }
+  .today-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .today-btn:hover { background: var(--hover); }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr) 56px;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .weekday {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 6px 0;
+    font-weight: 500;
+  }
+  .weekday.goal-head { font-size: 11px; }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr) 56px;
+    gap: 6px;
+  }
+  .week-badge {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .week-badge.hit {
+    background: var(--accent-sport);
+    border-color: var(--accent-sport);
+    color: #fff;
+  }
+  .week-badge.empty-row { visibility: hidden; }
+  .day {
+    aspect-ratio: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .day.empty { background: transparent; border: none; }
+  .day.today { border-color: var(--today); border-width: 2px; }
+  .day-num { font-size: 13px; font-weight: 500; }
+  .day-marks { display: flex; gap: 4px; }
+  .mark {
+    flex: 1;
+    height: 22px;
+    border-radius: 5px;
+    background: transparent;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.45;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .mark:hover:not(:disabled) { opacity: 0.85; }
+  .mark.sport.active {
+    background: var(--accent-sport);
+    border-color: var(--accent-sport);
+    opacity: 1;
+  }
+  .mark.creatine.active {
+    background: var(--accent-creatine);
+    border-color: var(--accent-creatine);
+    opacity: 1;
+  }
+  .day.future .mark { cursor: not-allowed; opacity: 0.2; }
+  .mark:disabled { cursor: not-allowed; }
+
+  .footer-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .text-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .text-btn:hover { background: var(--hover); color: var(--text); }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend-dot.sport { background: var(--accent-sport); }
+  .legend-dot.creatine { background: var(--accent-creatine); }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 500px;
+    width: 90%;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 12px; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 8px; word-break: break-all; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .calendar-card { position: relative; }
+  .loading-overlay.show { display: flex; }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .weekdays, .days { grid-template-columns: repeat(7, 1fr) 36px; }
+    .week-badge { font-size: 11px; }
+    h1 { font-size: 20px; }
+    .day { padding: 4px; }
+    .mark { height: 18px; font-size: 10px; }
+    .footer-actions { flex-wrap: wrap; }
+  }
 </style>
 </head>
-<body>
-<h1>SporKreatin Takip</h1>
+<body data-theme="dark">
+<div class="container">
+  <header>
+    <h1>💪 Spor & Kreatin Takip</h1>
+    <button class="icon-btn" id="themeBtn" data-test="theme-toggle" title="Tema değiştir">🌙</button>
+  </header>
 
-<div id="stats">
-  <span data-test="creatine-streak">Kreatin streak: <b id="cs">0</b></span>
-  <span data-test="weekly-sport-streak">Haftalık spor streak: <b id="ws">0</b></span>
-  <span data-test="best-week">En iyi: <b id="bs">0</b></span>
-</div>
-
-<form id="add-form">
-  <input type="date" id="day" required>
-  <label><input type="checkbox" id="sport"> 💪 Spor</label>
-  <label><input type="checkbox" id="creatine"> 💊 Kreatin</label>
-  <button type="submit" data-test="save-btn">Kaydet</button>
-  <button type="button" id="backup-btn" data-test="backup-btn">Yedek Al</button>
-</form>
-
-<div id="list" data-test="entry-list">
-  {% for e in entries %}
-  <div class="row" data-date="{{ e.date }}">
-    <span>{{ e.date }}</span>
-    <span class="marker {{ 'on' if e.sport else 'off' }}">💪</span>
-    <span class="marker {{ 'on' if e.creatine else 'off' }}">💊</span>
+  <div class="stats">
+    <div class="stat-card" id="weekGoalCard" data-test="stat-week-goal">
+      <div class="stat-label">Bu Hafta (Hedef 3)</div>
+      <div class="stat-value" id="weekGoal">0/3</div>
+    </div>
+    <div class="stat-card" data-test="stat-sport-streak">
+      <div class="stat-label">Spor Streak</div>
+      <div class="stat-value" id="sportStreak">0 <span class="unit">hafta</span></div>
+    </div>
+    <div class="stat-card" data-test="stat-creatine-streak">
+      <div class="stat-label">Kreatin Streak</div>
+      <div class="stat-value" id="creatineStreak">0 <span class="unit">gün</span></div>
+    </div>
+    <div class="stat-card" data-test="stat-month-totals">
+      <div class="stat-label">Bu Ay Toplam</div>
+      <div class="stat-value" id="monthTotals">0 spor · 0 kreatin</div>
+    </div>
+    <div class="stat-card" data-test="stat-best-streak">
+      <div class="stat-label">En Uzun Spor Streak</div>
+      <div class="stat-value" id="bestStreak">0 <span class="unit">hafta</span></div>
+    </div>
   </div>
-  {% endfor %}
+
+  <div class="calendar-card">
+    <div class="cal-header">
+      <div class="cal-title" id="calTitle" data-test="cal-title">—</div>
+      <div class="cal-nav">
+        <button class="icon-btn" id="prevBtn" data-test="month-nav-prev" title="Önceki ay">‹</button>
+        <button class="today-btn" id="todayBtn" data-test="month-nav-today">Bugün</button>
+        <button class="icon-btn" id="nextBtn" data-test="month-nav-next" title="Sonraki ay">›</button>
+      </div>
+    </div>
+
+    <div class="weekdays">
+      <div class="weekday">Pzt</div><div class="weekday">Sal</div><div class="weekday">Çar</div>
+      <div class="weekday">Per</div><div class="weekday">Cum</div><div class="weekday">Cmt</div>
+      <div class="weekday">Paz</div>
+      <div class="weekday goal-head">Hedef</div>
+    </div>
+    <div class="days" id="daysGrid" data-test="days-grid"></div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot sport"></span>Spor</div>
+      <div class="legend-item"><span class="legend-dot creatine"></span>Kreatin</div>
+    </div>
+
+    <div class="footer-actions">
+      <button class="text-btn" id="exportBtn" data-test="backup-btn">Yedek al (S3)</button>
+      <button class="text-btn" id="exportLocalBtn" data-test="export-local-btn">Yerel indir</button>
+      <button class="text-btn" id="importBtn" data-test="import-btn">Yedek yükle</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">Yükleniyor…</div>
+  </div>
 </div>
 
-<p id="backup-result"></p>
+<div class="toast" id="toast" data-test="toast"></div>
+
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h3 data-test="backup-modal-title">S3 Yedek Alındı</h3>
+    <p><strong>Bucket:</strong> <span id="backupBucket">—</span></p>
+    <p><strong>Key:</strong> <span id="backupKey">—</span></p>
+    <p><strong>Kayıt sayısı:</strong> <span id="backupCount">—</span></p>
+    <p><strong>İndirme linki (1 saat geçerli):</strong></p>
+    <p><a id="backupLink" href="#" target="_blank" rel="noopener" data-test="backup-link">—</a></p>
+    <div class="modal-actions">
+      <button class="text-btn" id="backupCloseBtn">Kapat</button>
+    </div>
+  </div>
+</div>
 
 <script>
-async function refresh() {
-  const list = document.getElementById('list');
-  const entries = await (await fetch('/entries')).json();
-  list.innerHTML = entries.map(e =>
-    `<div class="row" data-date="${e.date}">
-       <span>${e.date}</span>
-       <span class="marker ${e.sport ? 'on' : 'off'}">💪</span>
-       <span class="marker ${e.creatine ? 'on' : 'off'}">💊</span>
-     </div>`
-  ).join('');
-  const stats = await (await fetch('/stats')).json();
-  document.getElementById('cs').textContent = stats.creatine_streak;
-  document.getElementById('ws').textContent = stats.weekly_sport_streak;
-  document.getElementById('bs').textContent = stats.best_weekly_sport_streak;
-}
+  const WEEKLY_GOAL = 3;
+  const THEME_KEY = 'theme';
+  const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
-document.getElementById('add-form').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const day = document.getElementById('day').value;
-  const sport = document.getElementById('sport').checked;
-  const creatine = document.getElementById('creatine').checked;
-  await fetch(`/entries/${day}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sport, creatine })
-  });
-  await refresh();
-});
+  const state = {
+    entries: {},
+    viewDate: (() => { const d = new Date(); d.setDate(1); return d; })(),
+  };
 
-document.getElementById('backup-btn').addEventListener('click', async () => {
-  const res = await fetch('/backup', { method: 'POST' });
-  if (!res.ok) {
-    document.getElementById('backup-result').textContent = 'Yedek başarısız';
-    return;
+  // ---------- Yardımcılar ----------
+  function dateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
-  const data = await res.json();
-  document.getElementById('backup-result').setAttribute('data-test', 'backup-result');
-  document.getElementById('backup-result').textContent = `Yedek: ${data.key} (${data.entry_count} kayıt)`;
-});
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear()
+      && a.getMonth() === b.getMonth()
+      && a.getDate() === b.getDate();
+  }
+  function startOfWeek(d) {
+    const r = new Date(d);
+    r.setHours(0,0,0,0);
+    const wd = r.getDay();
+    const offset = wd === 0 ? 6 : wd - 1;
+    r.setDate(r.getDate() - offset);
+    return r;
+  }
+  function countSportInWeek(weekStart) {
+    let count = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart);
+      d.setDate(d.getDate() + i);
+      if (state.entries[dateKey(d)]?.sport) count++;
+    }
+    return count;
+  }
 
-refresh();
+  // ---------- API katmanı ----------
+  async function apiList() {
+    const r = await fetch('/entries');
+    if (!r.ok) throw new Error('Liste alınamadı');
+    const arr = await r.json();
+    const byDate = {};
+    for (const e of arr) {
+      byDate[e.date] = { sport: e.sport, creatine: e.creatine };
+    }
+    return byDate;
+  }
+  async function apiStats(today) {
+    const url = today ? `/stats?today=${today}` : '/stats';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('İstatistik alınamadı');
+    return await r.json();
+  }
+  async function apiPut(key, payload) {
+    const r = await fetch(`/entries/${key}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) throw new Error('Kaydedilemedi');
+    return await r.json();
+  }
+  async function apiBackup() {
+    const r = await fetch('/backup', { method: 'POST' });
+    if (!r.ok) throw new Error('Yedek başarısız');
+    return await r.json();
+  }
+
+  // ---------- Toast ----------
+  let toastTimer = null;
+  function toast(msg, kind) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', kind === 'error');
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // ---------- Yükleme ----------
+  function setLoading(on) {
+    document.getElementById('loadingOverlay').classList.toggle('show', !!on);
+  }
+
+  // ---------- Render ----------
+  function renderStats(stats) {
+    const today = new Date();
+    document.getElementById('sportStreak').innerHTML =
+      `${stats.weekly_sport_streak} <span class="unit">hafta</span>`;
+    document.getElementById('creatineStreak').innerHTML =
+      `${stats.creatine_streak} <span class="unit">gün</span>`;
+    document.getElementById('bestStreak').innerHTML =
+      `${stats.best_weekly_sport_streak} <span class="unit">hafta</span>`;
+
+    // monthTotals: stats bugünün ayına bakıyor — biz görünen ayı gösterelim.
+    const viewMonthIsCurrent =
+      state.viewDate.getFullYear() === today.getFullYear() &&
+      state.viewDate.getMonth() === today.getMonth();
+    let mSport, mCre;
+    if (viewMonthIsCurrent) {
+      mSport = stats.month_sport_total;
+      mCre = stats.month_creatine_total;
+    } else {
+      // Görünen ay için lokal hesap (entries elimizde)
+      mSport = 0; mCre = 0;
+      const y = state.viewDate.getFullYear();
+      const m = state.viewDate.getMonth();
+      for (const [k, v] of Object.entries(state.entries)) {
+        const d = new Date(k);
+        if (d.getFullYear() === y && d.getMonth() === m) {
+          if (v.sport) mSport++;
+          if (v.creatine) mCre++;
+        }
+      }
+    }
+    document.getElementById('monthTotals').innerHTML =
+      `${mSport} <span class="unit">spor ·</span> ${mCre} <span class="unit">kreatin</span>`;
+
+    const weekCount = countSportInWeek(startOfWeek(new Date()));
+    document.getElementById('weekGoal').textContent = `${weekCount}/${WEEKLY_GOAL}`;
+    document.getElementById('weekGoalCard').classList.toggle('goal-hit', weekCount >= WEEKLY_GOAL);
+  }
+
+  function renderCalendar() {
+    const y = state.viewDate.getFullYear();
+    const m = state.viewDate.getMonth();
+    document.getElementById('calTitle').textContent = `${MONTHS[m]} ${y}`;
+
+    const firstDay = new Date(y, m, 1);
+    let startWeekday = firstDay.getDay();
+    startWeekday = startWeekday === 0 ? 6 : startWeekday - 1;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+
+    const cells = [];
+    for (let i = 0; i < startWeekday; i++) cells.push({ empty: true });
+    for (let day = 1; day <= daysInMonth; day++) cells.push({ empty: false, day });
+    while (cells.length % 7 !== 0) cells.push({ empty: true });
+
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (c.empty) {
+        const e = document.createElement('div');
+        e.className = 'day empty';
+        grid.appendChild(e);
+      } else {
+        const d = new Date(y, m, c.day);
+        const key = dateKey(d);
+        const entry = state.entries[key] || {};
+        const isToday = isSameDay(d, today);
+        const isFuture = d > today;
+
+        const cell = document.createElement('div');
+        cell.className = 'day' + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
+        cell.setAttribute('data-date', key);
+
+        const num = document.createElement('div');
+        num.className = 'day-num';
+        num.textContent = c.day;
+        cell.appendChild(num);
+
+        const marks = document.createElement('div');
+        marks.className = 'day-marks';
+
+        const sportBtn = document.createElement('button');
+        sportBtn.className = 'mark sport' + (entry.sport ? ' active' : '');
+        sportBtn.textContent = '💪';
+        sportBtn.title = 'Spor';
+        sportBtn.disabled = isFuture;
+        sportBtn.setAttribute('data-test', `mark-sport-${key}`);
+        sportBtn.onclick = () => toggle(key, 'sport');
+
+        const creBtn = document.createElement('button');
+        creBtn.className = 'mark creatine' + (entry.creatine ? ' active' : '');
+        creBtn.textContent = '💊';
+        creBtn.title = 'Kreatin';
+        creBtn.disabled = isFuture;
+        creBtn.setAttribute('data-test', `mark-creatine-${key}`);
+        creBtn.onclick = () => toggle(key, 'creatine');
+
+        marks.appendChild(sportBtn);
+        marks.appendChild(creBtn);
+        cell.appendChild(marks);
+        grid.appendChild(cell);
+      }
+
+      if ((i + 1) % 7 === 0) {
+        const weekCells = cells.slice(i - 6, i + 1);
+        const firstReal = weekCells.find(x => !x.empty);
+        const badge = document.createElement('div');
+        badge.className = 'week-badge';
+        if (!firstReal) {
+          badge.classList.add('empty-row');
+        } else {
+          const monday = startOfWeek(new Date(y, m, firstReal.day));
+          const count = countSportInWeek(monday);
+          badge.textContent = `${count}/${WEEKLY_GOAL}`;
+          if (count >= WEEKLY_GOAL) {
+            badge.classList.add('hit');
+            badge.textContent = '✓';
+            badge.title = `${count}/${WEEKLY_GOAL} — hedef tamam!`;
+          }
+        }
+        grid.appendChild(badge);
+      }
+    }
+  }
+
+  // ---------- Veri akışı ----------
+  async function refresh({ initial = false } = {}) {
+    if (initial) setLoading(true);
+    try {
+      const [entries, stats] = await Promise.all([apiList(), apiStats()]);
+      state.entries = entries;
+      renderCalendar();
+      renderStats(stats);
+    } catch (err) {
+      toast(err.message || 'Yenileme başarısız', 'error');
+    } finally {
+      if (initial) setLoading(false);
+    }
+  }
+
+  async function toggle(key, field) {
+    const cur = state.entries[key] || { sport: false, creatine: false };
+    const next = { sport: cur.sport, creatine: cur.creatine, [field]: !cur[field] };
+
+    // Optimistic update
+    if (!next.sport && !next.creatine) {
+      delete state.entries[key];
+    } else {
+      state.entries[key] = next;
+    }
+    renderCalendar();
+
+    try {
+      await apiPut(key, { sport: next.sport, creatine: next.creatine });
+      // İstatistikleri yenile (streak değişmiş olabilir)
+      const stats = await apiStats();
+      renderStats(stats);
+    } catch (err) {
+      // Rollback
+      state.entries[key] = cur;
+      renderCalendar();
+      toast('Kaydedilemedi: ' + (err.message || ''), 'error');
+    }
+  }
+
+  // ---------- Navigasyon ----------
+  document.getElementById('prevBtn').onclick = () => {
+    state.viewDate.setMonth(state.viewDate.getMonth() - 1);
+    renderCalendar();
+    apiStats().then(renderStats).catch(() => {});
+  };
+  document.getElementById('nextBtn').onclick = () => {
+    state.viewDate.setMonth(state.viewDate.getMonth() + 1);
+    renderCalendar();
+    apiStats().then(renderStats).catch(() => {});
+  };
+  document.getElementById('todayBtn').onclick = () => {
+    state.viewDate = new Date();
+    state.viewDate.setDate(1);
+    renderCalendar();
+    apiStats().then(renderStats).catch(() => {});
+  };
+
+  // ---------- Tema ----------
+  const themeBtn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.body.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  themeBtn.onclick = () => {
+    const cur = document.body.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  };
+
+  // ---------- Yedek (S3) ----------
+  const modal = document.getElementById('backupModal');
+  document.getElementById('exportBtn').onclick = async () => {
+    toast('S3 yedeği hazırlanıyor…');
+    try {
+      const res = await apiBackup();
+      document.getElementById('backupBucket').textContent = res.bucket;
+      document.getElementById('backupKey').textContent = res.key;
+      document.getElementById('backupCount').textContent = res.entry_count;
+      const link = document.getElementById('backupLink');
+      link.href = res.url;
+      link.textContent = res.url;
+      modal.classList.add('show');
+    } catch (err) {
+      toast('Yedek alınamadı (LocalStack çalışıyor mu?): ' + (err.message || ''), 'error');
+    }
+  };
+  document.getElementById('backupCloseBtn').onclick = () => modal.classList.remove('show');
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('show'); };
+
+  // ---------- Yedek (yerel JSON indir) ----------
+  document.getElementById('exportLocalBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `spor-kreatin-yedek-${dateKey(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('JSON indirildi');
+  };
+
+  // ---------- Import ----------
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').onclick = () => importFile.click();
+  importFile.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    importFile.value = '';
+    let incoming;
+    try {
+      const text = await file.text();
+      incoming = JSON.parse(text);
+    } catch {
+      toast('Geçersiz JSON dosyası', 'error');
+      return;
+    }
+    // İki format destekleniyor:
+    // 1) { "YYYY-MM-DD": { sport, creatine }, ... }
+    // 2) { "entries": [ { date, sport, creatine }, ... ] }  (backup payload)
+    let pairs;
+    if (Array.isArray(incoming?.entries)) {
+      pairs = incoming.entries.map(e => [e.date, { sport: !!e.sport, creatine: !!e.creatine }]);
+    } else if (incoming && typeof incoming === 'object') {
+      pairs = Object.entries(incoming).map(([k, v]) => [k, { sport: !!v.sport, creatine: !!v.creatine }]);
+    } else {
+      toast('Beklenmeyen format', 'error');
+      return;
+    }
+    if (pairs.length === 0) { toast('Boş yedek'); return; }
+    const ok = confirm(`${pairs.length} kayıt yüklenecek. Devam edilsin mi?`);
+    if (!ok) return;
+
+    setLoading(true);
+    let success = 0, fail = 0;
+    for (const [key, val] of pairs) {
+      try {
+        await apiPut(key, { sport: !!val.sport, creatine: !!val.creatine });
+        success++;
+      } catch {
+        fail++;
+      }
+    }
+    setLoading(false);
+    toast(`Yüklendi: ${success}, hata: ${fail}`, fail ? 'error' : undefined);
+    refresh();
+  };
+
+  // ---------- İlk yükleme ----------
+  refresh({ initial: true });
 </script>
 </body>
 </html>
