@@ -7,8 +7,9 @@ def test_create_and_list_habits(db_session, test_user):
     repo.create_habit(db_session, test_user.id, "Su içtim", "#00f", "💧")
     repo.create_habit(db_session, test_user.id, "Vitamin", "#0f0", "💊")
 
+    # Kayıtla gelen yerleşik Spor/Kreatin + yeni eklenenler birlikte listelenir.
     habits = repo.list_habits(db_session, test_user.id)
-    assert [h.name for h in habits] == ["Su içtim", "Vitamin"]
+    assert [h.name for h in habits] == ["Spor", "Kreatin", "Su içtim", "Vitamin"]
 
 
 def test_get_habit_ownership(db_session, test_user):
@@ -23,11 +24,16 @@ def test_get_habit_ownership(db_session, test_user):
 
 
 def test_archived_excluded_by_default(db_session, test_user):
+    # test_user kayıtla 2 yerleşik habit getirir; arşivlenen onların dışında.
+    base = len(repo.list_habits(db_session, test_user.id))
     h = repo.create_habit(db_session, test_user.id, "Eski", "#000", "📦")
     repo.update_habit(db_session, h, archived=True)
 
-    assert repo.list_habits(db_session, test_user.id) == []
-    assert len(repo.list_habits(db_session, test_user.id, include_archived=True)) == 1
+    assert len(repo.list_habits(db_session, test_user.id)) == base
+    assert (
+        len(repo.list_habits(db_session, test_user.id, include_archived=True))
+        == base + 1
+    )
 
 
 def test_toggle_habit_log(db_session, test_user):

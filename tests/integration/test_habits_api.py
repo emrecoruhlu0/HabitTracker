@@ -6,6 +6,9 @@ pytestmark = pytest.mark.integration
 
 
 def test_habit_crud_flow(client):
+    # Kayıtla gelen yerleşik habit sayısını referans al (Spor + Kreatin).
+    base = len(client.get("/habits").json())
+
     # Oluştur
     r = client.post("/habits", json={"name": "Su içtim", "icon": "💧", "color": "#00aaff"})
     assert r.status_code == 201, r.text
@@ -18,7 +21,7 @@ def test_habit_crud_flow(client):
     # Listele
     r = client.get("/habits")
     assert r.status_code == 200
-    assert len(r.json()) == 1
+    assert len(r.json()) == base + 1
 
     # Güncelle
     r = client.patch(f"/habits/{hid}", json={"name": "Su (2L)"})
@@ -27,7 +30,7 @@ def test_habit_crud_flow(client):
 
     # Sil
     assert client.delete(f"/habits/{hid}").status_code == 204
-    assert client.get("/habits").json() == []
+    assert len(client.get("/habits").json()) == base
 
 
 def test_habit_toggle_log_and_streak(client):
@@ -38,14 +41,17 @@ def test_habit_toggle_log_and_streak(client):
     assert r.status_code == 200
     assert r.json()["done"] is True
 
-    # done_today + streak yansıdı mı
-    h = client.get("/habits").json()[0]
+    # done_today + streak yansıdı mı (yerleşik habit'ler de listede, id ile bul)
+    def _find(hid: int) -> dict:
+        return next(h for h in client.get("/habits").json() if h["id"] == hid)
+
+    h = _find(hid)
     assert h["done_today"] is True
     assert h["streak"] == 1
 
     # Tekrar toggle -> kaldır
     assert client.put(f"/habits/{hid}/logs/{today}").json()["done"] is False
-    assert client.get("/habits").json()[0]["done_today"] is False
+    assert _find(hid)["done_today"] is False
 
 
 def test_habit_requires_auth(anon_client):
@@ -57,9 +63,11 @@ def test_habit_isolated_between_users(make_client):
     alice = make_client("alice@h.com")
     bob = make_client("bob@h.com")
 
+    base = len(bob.get("/habits").json())
     hid = alice.post("/habits", json={"name": "Gizli"}).json()["id"]
 
-    assert len(bob.get("/habits").json()) == 0
+    # Bob'un listesi alice'in eklediğinden etkilenmez (kendi yerleşikleri kalır).
+    assert len(bob.get("/habits").json()) == base
     # Bob başkasının habit'ine erişemez -> 404
     assert bob.patch(f"/habits/{hid}", json={"name": "Hack"}).status_code == 404
     assert bob.delete(f"/habits/{hid}").status_code == 404

@@ -10,7 +10,15 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from src.config import settings
-from src.models import Entry, User
+from src.models import Entry, Habit, User
+
+# Her yeni kullanıcıya otomatik açılan yerleşik alışkanlıklar (ad, ikon, renk).
+# Eski Entry tabanlı spor/creatine takibinin alışkanlık listesindeki karşılığı;
+# normal Habit oldukları için QR, takvim ve istatistikleri kendiliğinden çalışır.
+_DEFAULT_HABITS: tuple[tuple[str, str, str], ...] = (
+    ("Spor", "🏋️", "#f97316"),
+    ("Kreatin", "💊", "#3b82f6"),
+)
 
 # bcrypt girdiyi 72 bayta sınırlar; uzun şifreleri sessizce kırpmamak için kontrol ederiz.
 _BCRYPT_MAX_BYTES = 72
@@ -73,6 +81,9 @@ def register_user(db: Session, email: str, password: str) -> User:
         db.execute(
             update(Entry).where(Entry.user_id.is_(None)).values(user_id=user.id)
         )
+
+    for name, icon, color in _DEFAULT_HABITS:
+        db.add(Habit(user_id=user.id, name=name, icon=icon, color=color))
 
     db.commit()
     db.refresh(user)
