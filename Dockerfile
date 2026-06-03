@@ -48,6 +48,9 @@ WORKDIR /app
 COPY --from=builder /install /install
 COPY src/ ./src/
 
+# /app dizinini app kullanicisina ver (SQLite smoke-test'in buraya yazabilmesi icin)
+RUN chown -R app:app /app
+
 USER app
 EXPOSE 8000
 
