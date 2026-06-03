@@ -21,6 +21,7 @@ RUN pip install --prefix=/install \
         "pydantic-settings>=2.1.0" \
         "psycopg2-binary>=2.9.9" \
         "boto3>=1.34.0" \
+        "qrcode[pil]>=7.4" \
         "jinja2>=3.1.3" \
         "python-multipart>=0.0.9" \
         "prometheus-fastapi-instrumentator>=7.0.0" \
