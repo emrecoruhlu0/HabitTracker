@@ -1,4 +1,11 @@
+import os
 from collections.abc import Iterator
+
+# Testcontainers'in Ryuk (resource reaper) container'i Docker Desktop on Windows
+# ortaminda 8080 port-mapping'i yapamayip tum container baslatmayi patlatiyor.
+# Ryuk sadece otomatik temizlik icindir; testlerdeki `with PostgresContainer(...)`
+# bloklari cikista container'i zaten durduruyor, bu yuzden kapatmak guvenli.
+os.environ.setdefault("TESTCONTAINERS_RYUK_DISABLED", "true")
 
 import pytest
 from fastapi.testclient import TestClient
