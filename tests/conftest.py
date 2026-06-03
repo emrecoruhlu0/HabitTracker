@@ -59,9 +59,18 @@ def client(sqlite_db_url) -> Iterator[TestClient]:
 
     app.dependency_overrides[real_get_db] = override_get_db
 
+    # Lifespan'deki init_db() modül seviyesindeki src.db.engine'i kullanır.
+    # .env'deki prod Postgres URL'ine bağlanmaması için test engine'ine yönlendir.
+    orig_engine = db_mod.engine
+    orig_sessionlocal = db_mod.SessionLocal
+    db_mod.engine = test_engine
+    db_mod.SessionLocal = TestSessionLocal
+
     with TestClient(app) as c:
         yield c
 
     app.dependency_overrides.clear()
+    db_mod.engine = orig_engine
+    db_mod.SessionLocal = orig_sessionlocal
     db_mod.Base.metadata.drop_all(bind=test_engine)
     test_engine.dispose()
