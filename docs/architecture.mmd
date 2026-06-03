@@ -1,0 +1,44 @@
+flowchart LR
+    User[Kullanici / Browser]
+
+    subgraph K8s["Kubernetes - Minikube"]
+        direction TB
+        Service[Service - NodePort 30080]
+        subgraph Deploy["Deployment - 2 replika"]
+            App1[FastAPI Pod 1]
+            App2[FastAPI Pod 2]
+        end
+        CM[ConfigMap]
+        Sec[Secret]
+    end
+
+    subgraph Data["Veri Katmani"]
+        PG[(PostgreSQL 16)]
+        S3[(LocalStack S3)]
+    end
+
+    subgraph Obs["Observability"]
+        Prom[Prometheus]
+        Graf[Grafana - 3 panel]
+        Jaeger[Jaeger - OTel]
+    end
+
+    subgraph CI["CI/CD - GitHub Actions"]
+        GH[lint - test - newman - build - deploy]
+    end
+
+    User -->|HTTP| Service
+    Service --> App1
+    Service --> App2
+    App1 --> PG
+    App2 --> PG
+    App1 --> S3
+    App2 --> S3
+    CM -.envFrom.-> App1
+    Sec -.envFrom.-> App1
+    App1 -.metrics.-> Prom
+    App2 -.metrics.-> Prom
+    Prom --> Graf
+    App1 -.traces.-> Jaeger
+    App2 -.traces.-> Jaeger
+    GH -->|build and deploy| K8s

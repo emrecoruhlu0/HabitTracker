@@ -10,7 +10,7 @@
 
 ## 1. Giriş
 
-SporKreatin Takip, kullanıcının günlük spor ve kreatin alışkanlığını basit boolean işaretler ile takip eden bir mikroservistir. İlk prototip vanilla HTML + localStorage olarak yazılmıştı (`legacy-html` branch'inde duruyor). Bu projede şartnamenin gerektirdiği test mühendisliği ve dağıtım katmanlarını uygulayabilmek için aynı domain modeli FastAPI tabanlı bir mikroservise taşındı. Tek entity (`Entry { date, sport, creatine }`) ve 6 REST endpoint korunarak "küçük servis + tam pipeline" hedefine sadık kalındı.
+SporKreatin Takip, kullanıcının günlük spor ve kreatin alışkanlığını basit boolean işaretler ile takip eden bir mikroservistir. İlk prototip vanilla HTML + localStorage olarak yazılmıştı (`legacy-html` branch'inde duruyor). Bu projede şartnamenin gerektirdiği test mühendisliği ve dağıtım katmanlarını uygulayabilmek için aynı domain modeli FastAPI tabanlı bir mikroservise taşındı. Tek entity (`Entry { date, sport, creatine }`) ve 8 REST endpoint ile "küçük servis + tam pipeline" hedefine sadık kalındı.
 
 ## 2. Mimari
 
@@ -26,22 +26,26 @@ Bileşenler:
 - **k6** — yük testi
 - **Playwright** — E2E
 
-(Diyagram: `docs/architecture.md` Mermaid kaynak, PNG çıktısı `docs/architecture.png`.)
+![Mimari](architecture.png)
 
 ## 3. Test Stratejisi
 
 Test piramidi yaklaşımı:
 
-| Katman | Sayı | Araç | Süre |
-|---|---|---|---|
-| Unit | 24 | Pytest | <1 sn |
-| Integration (SQLite) | 6 | Pytest + TestClient | ~1 sn |
-| Integration (PostgreSQL) | 2 | Testcontainers | ~10 sn |
-| Integration (S3) | 1 | Testcontainers + LocalStack | ~15 sn |
-| API smoke | 6 | Postman + Newman | ~2 sn |
-| E2E | 4 | Playwright | ~5 sn |
+| Katman | Sayı | Araç |
+|---|---|---|
+| Unit — stats | 14 | Pytest |
+| Unit — repository | 5 | Pytest |
+| Unit — schemas | 5 | Pytest |
+| Integration — API (SQLite) | 6 | Pytest + TestClient |
+| Integration — PostgreSQL | 2 | Testcontainers |
+| Integration — S3 | 1 | Testcontainers + LocalStack |
+| Integration — Factory verisi | 2 | Pytest + Faker |
+| E2E | 5 | Playwright |
+| API smoke | 6 | Postman + Newman |
 
-**Coverage hedefi:** ≥%70. **Ulaşılan:** %91.
+**Coverage hedefi:** ≥%70. **Ulaşılan: %96.65** (40 pytest testi geçer; PostgreSQL/S3
+testcontainers testleri lokalde Docker ile, CI'da service container ile koşar).
 
 Stats katmanı saf fonksiyonlardan oluştuğu için yüksek unit oranı buradan geliyor. Repository ve API katmanı integration testlerle korunuyor. Dış sistemler (PostgreSQL, S3) Testcontainers ile gerçek protokol üzerinden test ediliyor — mock'lanmıyor.
 
@@ -59,17 +63,22 @@ K8s manifestleri: `Deployment` (2 replika, readiness/liveness probe), `Service` 
 
 ## 5. Performans & Gözlemlenebilirlik
 
-k6 yük testi (`perf/load-test.js`): 0 → 50 VU, 2 dk, %70 GET / %30 PUT karışımı. p95 latency hedefi: <300 ms. (Çalıştırılan ortamda alınan sonuçlar `perf/report.md`'de.)
+k6 yük testi (`perf/load-test.js`): 0 → 50 VU, 2 dk, %70 GET / %30 PUT karışımı.
+Gerçek sonuç (9 969 istek): hata oranı **%0.03**, ortalama 212.8 ms, **p95 = 475.5 ms**.
+p95 hedefi (<300 ms) lokal tek-instance ortamda **aşıldı**; yazma (PUT) istekleri
+DB commit + refresh nedeniyle daha yavaş. Üretimde replika sayısı artırılarak veya
+DB connection pool ayarıyla iyileştirilebilir (dürüst raporlama: hedef tutmadı, sebebi
+analiz edildi). Ayrıntı: `perf/report.md`.
 
 Grafana dashboard 3 panel: request rate (per handler), p95 latency, 5xx error ratio. OpenTelemetry FastAPI + SQLAlchemy instrumentation'ı ile her istek Jaeger UI'da trace olarak görülür → bonus +5.
 
 ## 6. Sonuç & Öğrendiklerim
 
 **Sayılarla özet:**
-- 32 otomatik test, %91 coverage
-- 6 REST endpoint + Prometheus `/metrics`
-- Docker imajı çok aşamalı, ~80 MB runtime layer
-- CI/CD: ~3 dk uçtan uca
+- 40 otomatik test, %96.65 coverage
+- 8 REST endpoint + Prometheus `/metrics`
+- Docker imajı çok aşamalı, non-root runtime
+- k6 yük testi: 9 969 istek, %0.03 hata, p95 475.5 ms
 
 **Zorluklar:**
 1. **Testcontainers vs Windows Docker** — lokal geliştirmede Docker Desktop'ın WSL2 backend'ine geçişi sırasında testcontainers'lar başlatma zaman aşımına uğradı. CI'da `services:` Docker compose entegrasyonu kullanılarak çözüldü.

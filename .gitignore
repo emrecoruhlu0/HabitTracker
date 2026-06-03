@@ -31,6 +31,8 @@ env/
 # Project
 node_modules/
 .k6-results/
+.env
+.env.*
 
 # Course material (kept locally only)
 *.pdf
