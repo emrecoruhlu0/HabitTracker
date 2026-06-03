@@ -274,8 +274,199 @@
   .calendar-card { position: relative; }
   .loading-overlay.show { display: flex; }
 
+  /* ---------- Sekmeler ---------- */
+  .tabbar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--bg); color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ---------- Alışkanlıklar ---------- */
+  .habit-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .habit-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .habit-icon { font-size: 22px; }
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-name { font-weight: 600; font-size: 15px; }
+  .habit-streak { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .habit-actions { display: flex; gap: 6px; align-items: center; }
+  .habit-check {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    transition: all 0.15s;
+  }
+  .habit-check.done { background: var(--accent-creatine); border-color: var(--accent-creatine); }
+  .empty-hint { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
+
+  .form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .form-row input[type="text"] {
+    flex: 1; min-width: 140px; padding: 10px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: inherit; font-size: 14px;
+  }
+  .form-row input[type="color"] {
+    width: 42px; height: 42px; padding: 2px; border: 1px solid var(--border);
+    border-radius: 8px; background: transparent; cursor: pointer;
+  }
+  .form-row input.icon-input {
+    width: 52px; text-align: center; padding: 10px 4px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: inherit; font-size: 18px;
+  }
+  .primary-btn {
+    background: var(--accent-creatine); border: none; color: #06281a;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  .primary-btn:hover { filter: brightness(1.08); }
+
+  /* ---------- QR modal ---------- */
+  .qr-img {
+    display: block; margin: 0 auto 14px; width: 220px; height: 220px;
+    background: #fff; border-radius: 10px; padding: 8px;
+  }
+  .qr-url {
+    font-size: 12px; color: var(--muted); word-break: break-all;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px; text-align: center;
+  }
+
+  /* ---------- Ölçüler ---------- */
+  .measure-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .measure-field { display: flex; flex-direction: column; gap: 4px; }
+  .measure-field label { font-size: 12px; color: var(--muted); }
+  .measure-field input {
+    padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: inherit; font-size: 14px;
+  }
+  table.measure-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.measure-table th, table.measure-table td {
+    text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border);
+  }
+  table.measure-table th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .trend { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .trend .down { color: var(--accent-creatine); }
+  .trend .up { color: var(--accent-sport); }
+  .row-del {
+    background: transparent; border: none; color: var(--danger);
+    cursor: pointer; font-size: 14px;
+  }
+
+  /* ---------- Palet (takvim üstü) ---------- */
+  .palette {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 14px;
+  }
+  .palette-hint { font-size: 12px; color: var(--muted); width: 100%; margin-bottom: 2px; }
+  .pal-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 6px 5px 10px;
+    font-size: 13px; cursor: pointer; transition: all 0.15s;
+    user-select: none;
+  }
+  .pal-item:hover { border-color: var(--muted); }
+  .pal-item.painting {
+    border-color: var(--today); box-shadow: 0 0 0 2px var(--today) inset;
+  }
+  .pal-item.hidden-item { opacity: 0.4; }
+  .pal-item .pal-emoji { font-size: 15px; }
+  .pal-item .pal-name { font-weight: 500; }
+  .pal-eye {
+    background: transparent; border: none; cursor: pointer;
+    font-size: 13px; padding: 2px 4px; border-radius: 50%; color: var(--muted);
+    line-height: 1;
+  }
+  .pal-eye:hover { background: var(--hover); }
+
+  /* ---------- Takvim hücresi rozetleri ---------- */
+  .day { cursor: pointer; }
+  .day.future { cursor: not-allowed; }
+  .day.empty { cursor: default; }
+  .day.selected { border-color: var(--today); border-width: 2px; }
+  .day-badges {
+    display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start;
+    overflow: hidden;
+  }
+  .badge-dot {
+    font-size: 12px; line-height: 1.1;
+  }
+  .badge-dot.color-only {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+  }
+  .paint-active .day:not(.future):not(.empty):hover {
+    border-color: var(--today);
+  }
+
+  /* ---------- Sağ panel (gün detayı) ---------- */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    display: none; z-index: 60;
+  }
+  .drawer-backdrop.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100vh; width: 320px; max-width: 88vw;
+    background: var(--card); border-left: 1px solid var(--border);
+    box-shadow: -8px 0 30px rgba(0,0,0,0.3);
+    transform: translateX(100%); transition: transform 0.22s ease;
+    z-index: 61; display: flex; flex-direction: column; padding: 20px;
+  }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .drawer-title { font-size: 17px; font-weight: 600; }
+  .drawer-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .drawer-item {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--border); border-left-width: 4px;
+    border-radius: 10px; padding: 10px 12px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .drawer-item:hover { background: var(--hover); }
+  .drawer-item .di-emoji { font-size: 20px; }
+  .drawer-item .di-name { flex: 1; font-size: 14px; }
+  .drawer-item .di-check {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .drawer-item.done .di-check { background: var(--accent-creatine); border-color: var(--accent-creatine); color:#06281a; }
+
   @media (max-width: 600px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
+    .measure-grid { grid-template-columns: repeat(2, 1fr); }
     .weekdays, .days { grid-template-columns: repeat(7, 1fr) 36px; }
     .week-badge { font-size: 11px; }
     h1 { font-size: 20px; }
@@ -286,12 +477,55 @@
 </style>
 </head>
 <body data-theme="dark">
-<div class="container">
+
+<!-- ---------- Giriş / Kayıt ekranı ---------- -->
+<div id="authView" style="display:none; min-height:100vh; align-items:center; justify-content:center; padding:20px;">
+  <div class="calendar-card" style="max-width:380px; width:100%; padding:28px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <h1 style="font-size:20px; margin:0;">💪 Spor & Kreatin</h1>
+      <button class="icon-btn" id="authThemeBtn" title="Tema değiştir">🌙</button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-bottom:18px;">
+      <button class="today-btn" id="tabLogin" data-test="tab-login" style="flex:1;">Giriş Yap</button>
+      <button class="text-btn" id="tabRegister" data-test="tab-register" style="flex:1;">Kayıt Ol</button>
+    </div>
+
+    <form id="authForm" data-test="auth-form">
+      <label style="display:block; font-size:13px; opacity:.75; margin-bottom:4px;">E-posta</label>
+      <input id="authEmail" type="email" required autocomplete="email" data-test="auth-email"
+             style="width:100%; padding:10px; margin-bottom:14px; border-radius:8px; border:1px solid var(--border, #444); background:transparent; color:inherit;">
+
+      <label style="display:block; font-size:13px; opacity:.75; margin-bottom:4px;">Şifre</label>
+      <input id="authPassword" type="password" required minlength="8" autocomplete="current-password" data-test="auth-password"
+             style="width:100%; padding:10px; margin-bottom:6px; border-radius:8px; border:1px solid var(--border, #444); background:transparent; color:inherit;">
+      <p id="authHint" style="font-size:12px; opacity:.6; margin:0 0 16px;">En az 8 karakter.</p>
+
+      <button type="submit" class="today-btn" id="authSubmit" data-test="auth-submit"
+              style="width:100%; padding:12px; font-size:15px;">Giriş Yap</button>
+      <p id="authError" data-test="auth-error" style="color:#e74c3c; font-size:13px; margin:12px 0 0; min-height:18px;"></p>
+    </form>
+  </div>
+</div>
+
+<div class="container" id="appView" style="display:none;">
   <header>
     <h1>💪 Spor & Kreatin Takip</h1>
-    <button class="icon-btn" id="themeBtn" data-test="theme-toggle" title="Tema değiştir">🌙</button>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="userEmail" style="font-size:13px; opacity:.7;"></span>
+      <button class="icon-btn" id="themeBtn" data-test="theme-toggle" title="Tema değiştir">🌙</button>
+      <button class="icon-btn" id="logoutBtn" data-test="logout" title="Çıkış yap" style="display:none;">🚪</button>
+    </div>
   </header>
 
+  <div class="tabbar" data-test="tabbar">
+    <button class="tab active" id="tabBtnCalendar" data-test="tab-calendar" data-tab="calendar">📅 Takip</button>
+    <button class="tab" id="tabBtnHabits" data-test="tab-habits" data-tab="habits">✅ Alışkanlıklar</button>
+    <button class="tab" id="tabBtnMeasure" data-test="tab-measure" data-tab="measure">📏 Ölçüler</button>
+  </div>
+
+  <!-- ===== Sekme: Takip (mevcut takvim) ===== -->
+  <section class="tab-panel active" id="tabCalendar">
   <div class="stats">
     <div class="stat-card" id="weekGoalCard" data-test="stat-week-goal">
       <div class="stat-label">Bu Hafta (Hedef 3)</div>
@@ -325,6 +559,12 @@
       </div>
     </div>
 
+    <div class="palette" id="palette" data-test="palette">
+      <div class="palette-hint" id="paletteHint">
+        Bir alışkanlık seç → takvimde günlere tıklayarak işaretle. 👁 ile takvimde göster/gizle.
+      </div>
+    </div>
+
     <div class="weekdays">
       <div class="weekday">Pzt</div><div class="weekday">Sal</div><div class="weekday">Çar</div>
       <div class="weekday">Per</div><div class="weekday">Cum</div><div class="weekday">Cmt</div>
@@ -332,11 +572,6 @@
       <div class="weekday goal-head">Hedef</div>
     </div>
     <div class="days" id="daysGrid" data-test="days-grid"></div>
-
-    <div class="legend">
-      <div class="legend-item"><span class="legend-dot sport"></span>Spor</div>
-      <div class="legend-item"><span class="legend-dot creatine"></span>Kreatin</div>
-    </div>
 
     <div class="footer-actions">
       <button class="text-btn" id="exportBtn" data-test="backup-btn">Yedek al (S3)</button>
@@ -347,9 +582,111 @@
 
     <div class="loading-overlay" id="loadingOverlay">Yükleniyor…</div>
   </div>
+  </section>
+
+  <!-- ===== Sekme: Alışkanlıklar ===== -->
+  <section class="tab-panel" id="tabHabits">
+    <div class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-title">Alışkanlıklarım</div>
+      </div>
+      <div class="habit-list" id="habitList" data-test="habit-list"></div>
+      <form class="form-row" id="habitForm" data-test="habit-form">
+        <input type="text" id="habitName" placeholder="Yeni alışkanlık (örn. Su içtim)"
+               maxlength="80" required data-test="habit-name-input">
+        <input type="text" id="habitIcon" class="icon-input" value="✅" maxlength="4"
+               title="Emoji" data-test="habit-icon-input">
+        <input type="color" id="habitColor" value="#4ade80" title="Renk" data-test="habit-color-input">
+        <button type="submit" class="primary-btn" data-test="habit-add-btn">Ekle</button>
+      </form>
+      <p class="empty-hint" style="margin-top:14px;">
+        Her alışkanlık için QR üretip kreatin kutunun üstüne yapıştırabilirsin.
+        Okutunca o gün otomatik işaretlenir.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== Sekme: Ölçüler ===== -->
+  <section class="tab-panel" id="tabMeasure">
+    <div class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-title">Vücut Ölçüsü Ekle</div>
+      </div>
+      <form id="measureForm" data-test="measure-form">
+        <div class="measure-field" style="margin-bottom:12px; max-width:200px;">
+          <label for="mDate">Tarih</label>
+          <input type="date" id="mDate" required data-test="measure-date">
+        </div>
+        <div class="measure-grid">
+          <div class="measure-field">
+            <label for="mWeight">Kilo (kg)</label>
+            <input type="number" step="0.1" id="mWeight" data-test="measure-weight">
+          </div>
+          <div class="measure-field">
+            <label for="mWaist">Bel (cm)</label>
+            <input type="number" step="0.1" id="mWaist" data-test="measure-waist">
+          </div>
+          <div class="measure-field">
+            <label for="mChest">Göğüs (cm)</label>
+            <input type="number" step="0.1" id="mChest" data-test="measure-chest">
+          </div>
+          <div class="measure-field">
+            <label for="mArm">Kol (cm)</label>
+            <input type="number" step="0.1" id="mArm" data-test="measure-arm">
+          </div>
+          <div class="measure-field">
+            <label for="mFat">Yağ (%)</label>
+            <input type="number" step="0.1" id="mFat" data-test="measure-fat">
+          </div>
+        </div>
+        <div class="footer-actions" style="margin-top:4px;">
+          <button type="submit" class="primary-btn" data-test="measure-save-btn">Kaydet</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="calendar-card" style="margin-top:16px;">
+      <div class="cal-header">
+        <div class="cal-title">Geçmiş Ölçüler</div>
+      </div>
+      <div class="trend" id="weightTrend"></div>
+      <table class="measure-table" data-test="measure-table">
+        <thead>
+          <tr><th>Tarih</th><th>Kilo</th><th>Bel</th><th>Göğüs</th><th>Kol</th><th>Yağ%</th><th></th></tr>
+        </thead>
+        <tbody id="measureBody"></tbody>
+      </table>
+      <p class="empty-hint" id="measureEmpty" style="display:none;">Henüz ölçü eklemedin.</p>
+    </div>
+  </section>
 </div>
 
 <div class="toast" id="toast" data-test="toast"></div>
+
+<!-- Gün detay paneli (sağ drawer) -->
+<div class="drawer-backdrop" id="dayDrawerBackdrop"></div>
+<aside class="drawer" id="dayDrawer" data-test="day-drawer">
+  <div class="drawer-head">
+    <div class="drawer-title" id="drawerTitle">—</div>
+    <button class="icon-btn" id="drawerCloseBtn" title="Kapat">✕</button>
+  </div>
+  <div class="drawer-list" id="drawerList" data-test="drawer-list"></div>
+</aside>
+
+<!-- QR modal -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal">
+    <h3 id="qrTitle" data-test="qr-modal-title">QR Kod</h3>
+    <img class="qr-img" id="qrImg" alt="QR kod" data-test="qr-img">
+    <div class="qr-url" id="qrUrl" data-test="qr-url">—</div>
+    <div class="modal-actions">
+      <button class="text-btn" id="qrCopyBtn" data-test="qr-copy-btn">Linki kopyala</button>
+      <button class="text-btn" id="qrRotateBtn" data-test="qr-rotate-btn">QR yenile</button>
+      <button class="text-btn" id="qrRevokeBtn" data-test="qr-revoke-btn">İptal et</button>
+      <button class="text-btn" id="qrCloseBtn">Kapat</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="backupModal">
   <div class="modal">
@@ -370,10 +707,69 @@
   const THEME_KEY = 'theme';
   const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 
+  const VISIBLE_KEY = 'cal_visible_items';
+
   const state = {
-    entries: {},
+    entries: {},                 // { "YYYY-MM-DD": {sport, creatine} }  (built-in)
+    habits: [],                  // [{id,name,icon,color,...}]  (özel alışkanlıklar)
+    habitLogs: {},               // { habitId: Set("YYYY-MM-DD") }
     viewDate: (() => { const d = new Date(); d.setDate(1); return d; })(),
+    paintKey: null,              // boyama modunda seçili item.key (yoksa null)
+    visible: null,               // Set(item.key) — takvimde gösterilenler (localStorage)
+    selectedDay: null,           // sağ panelde açık gün (dateKey)
   };
+
+  // Görünürlük tercihini yükle (yoksa hepsi görünür kabul edilir)
+  function loadVisible() {
+    try {
+      const raw = localStorage.getItem(VISIBLE_KEY);
+      state.visible = raw ? new Set(JSON.parse(raw)) : null;
+    } catch { state.visible = null; }
+  }
+  function saveVisible() {
+    if (state.visible) localStorage.setItem(VISIBLE_KEY, JSON.stringify([...state.visible]));
+  }
+  function isVisible(key) {
+    // visible null ise (hiç tercih yok) tümü görünür
+    return state.visible === null ? true : state.visible.has(key);
+  }
+  function setVisible(key, on) {
+    if (state.visible === null) {
+      // İlk kez: o ana kadar tüm item'lar görünürdü -> hepsini doldur, sonra değiştir
+      state.visible = new Set(buildItems().map(i => i.key));
+    }
+    if (on) state.visible.add(key); else state.visible.delete(key);
+    saveVisible();
+  }
+
+  // ---------- Birleşik item modeli ----------
+  // Spor ve kreatin "yerleşik" (Entry tabanlı), özel alışkanlıklar HabitLog tabanlı.
+  // Hepsi aynı arayüzle: {key, name, icon, color, doneOn(dk), toggle(dk)}
+  function buildItems() {
+    const items = [
+      {
+        key: 'sport', name: 'Spor', icon: '💪', color: 'var(--accent-sport)',
+        doneOn: (dk) => !!state.entries[dk]?.sport,
+        toggle: (dk) => toggleEntry(dk, 'sport'),
+      },
+      {
+        key: 'creatine', name: 'Kreatin', icon: '💊', color: 'var(--accent-creatine)',
+        doneOn: (dk) => !!state.entries[dk]?.creatine,
+        toggle: (dk) => toggleEntry(dk, 'creatine'),
+      },
+    ];
+    for (const h of state.habits) {
+      const hid = h.id;
+      items.push({
+        key: 'habit:' + hid, name: h.name, icon: h.icon || '✅', color: h.color || '#4ade80',
+        doneOn: (dk) => (state.habitLogs[hid] || new Set()).has(dk),
+        toggle: (dk) => toggleHabitOn(hid, dk),
+      });
+    }
+    return items;
+  }
+  function visibleItems() { return buildItems().filter(i => isVisible(i.key)); }
+  function itemByKey(key) { return buildItems().find(i => i.key === key) || null; }
 
   // ---------- Yardımcılar ----------
   function dateKey(d) {
@@ -381,6 +777,11 @@
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
+  }
+  // "YYYY-MM-DD" -> yerel Date (UTC kaymasını önler)
+  function parseKey(k) {
+    const [y, m, d] = k.split('-').map(Number);
+    return new Date(y, m - 1, d);
   }
   function isSameDay(a, b) {
     return a.getFullYear() === b.getFullYear()
@@ -406,8 +807,18 @@
   }
 
   // ---------- API katmanı ----------
+  // 401 dönerse oturum bitmiş demektir -> giriş ekranına dön.
+  function handleUnauthorized() {
+    showAuth();
+    throw new Error('Oturum sona erdi, lütfen tekrar giriş yapın');
+  }
+  async function apiFetch(url, opts = {}) {
+    const r = await fetch(url, { credentials: 'include', ...opts });
+    if (r.status === 401) handleUnauthorized();
+    return r;
+  }
   async function apiList() {
-    const r = await fetch('/entries');
+    const r = await apiFetch('/entries');
     if (!r.ok) throw new Error('Liste alınamadı');
     const arr = await r.json();
     const byDate = {};
@@ -418,12 +829,12 @@
   }
   async function apiStats(today) {
     const url = today ? `/stats?today=${today}` : '/stats';
-    const r = await fetch(url);
+    const r = await apiFetch(url);
     if (!r.ok) throw new Error('İstatistik alınamadı');
     return await r.json();
   }
   async function apiPut(key, payload) {
-    const r = await fetch(`/entries/${key}`, {
+    const r = await apiFetch(`/entries/${key}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -432,9 +843,75 @@
     return await r.json();
   }
   async function apiBackup() {
-    const r = await fetch('/backup', { method: 'POST' });
+    const r = await apiFetch('/backup', { method: 'POST' });
     if (!r.ok) throw new Error('Yedek başarısız');
     return await r.json();
+  }
+  // Alışkanlıklar
+  async function apiHabits() {
+    const r = await apiFetch('/habits');
+    if (!r.ok) throw new Error('Alışkanlıklar alınamadı');
+    return await r.json();
+  }
+  async function apiCreateHabit(payload) {
+    const r = await apiFetch('/habits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) throw new Error('Alışkanlık eklenemedi');
+    return await r.json();
+  }
+  async function apiDeleteHabit(id) {
+    const r = await apiFetch(`/habits/${id}`, { method: 'DELETE' });
+    if (!r.ok) throw new Error('Silinemedi');
+  }
+  async function apiToggleHabit(id, dayKey) {
+    const r = await apiFetch(`/habits/${id}/logs/${dayKey}`, { method: 'PUT' });
+    if (!r.ok) throw new Error('İşaretlenemedi');
+    return await r.json();
+  }
+  async function apiHabitLogs(id) {
+    const r = await apiFetch(`/habits/${id}/logs`);
+    if (!r.ok) throw new Error('Kayıtlar alınamadı');
+    return await r.json();  // ["YYYY-MM-DD", ...]
+  }
+  async function apiIssueToken(id) {  // idempotent — aktif token'ı verir
+    const r = await apiFetch(`/habits/${id}/token`, { method: 'POST' });
+    if (!r.ok) throw new Error('Token alınamadı');
+    return await r.json();
+  }
+  async function apiRotateToken(id) {  // eski QR'ı geçersizleştirir
+    const r = await apiFetch(`/habits/${id}/token/rotate`, { method: 'POST' });
+    if (!r.ok) throw new Error('Token üretilemedi');
+    return await r.json();
+  }
+  async function apiRevokeToken(id) {
+    const r = await apiFetch(`/habits/${id}/token`, { method: 'DELETE' });
+    if (!r.ok) throw new Error('İptal edilemedi');
+  }
+  // Ölçüler
+  async function apiMeasurements() {
+    const r = await apiFetch('/measurements');
+    if (!r.ok) throw new Error('Ölçüler alınamadı');
+    return await r.json();
+  }
+  async function apiPutMeasurement(dayKey, payload) {
+    const r = await apiFetch(`/measurements/${dayKey}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      let msg = 'Kaydedilemedi';
+      try { const b = await r.json(); if (b.detail) msg = b.detail; } catch {}
+      throw new Error(msg);
+    }
+    return await r.json();
+  }
+  async function apiDeleteMeasurement(dayKey) {
+    const r = await apiFetch(`/measurements/${dayKey}`, { method: 'DELETE' });
+    if (!r.ok) throw new Error('Silinemedi');
   }
 
   // ---------- Toast ----------
@@ -521,12 +998,13 @@
       } else {
         const d = new Date(y, m, c.day);
         const key = dateKey(d);
-        const entry = state.entries[key] || {};
         const isToday = isSameDay(d, today);
         const isFuture = d > today;
+        const isSelected = state.selectedDay === key;
 
         const cell = document.createElement('div');
-        cell.className = 'day' + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
+        cell.className = 'day' + (isToday ? ' today' : '')
+          + (isFuture ? ' future' : '') + (isSelected ? ' selected' : '');
         cell.setAttribute('data-date', key);
 
         const num = document.createElement('div');
@@ -534,28 +1012,27 @@
         num.textContent = c.day;
         cell.appendChild(num);
 
-        const marks = document.createElement('div');
-        marks.className = 'day-marks';
+        // Görünür item'lardan o gün yapılanların rozetleri
+        const badges = document.createElement('div');
+        badges.className = 'day-badges';
+        for (const it of visibleItems()) {
+          if (!it.doneOn(key)) continue;
+          const b = document.createElement('span');
+          if (it.icon && it.icon.trim()) {
+            b.className = 'badge-dot';
+            b.textContent = it.icon;
+          } else {
+            b.className = 'badge-dot color-only';
+            b.style.background = it.color;
+          }
+          b.title = it.name;
+          badges.appendChild(b);
+        }
+        cell.appendChild(badges);
 
-        const sportBtn = document.createElement('button');
-        sportBtn.className = 'mark sport' + (entry.sport ? ' active' : '');
-        sportBtn.textContent = '💪';
-        sportBtn.title = 'Spor';
-        sportBtn.disabled = isFuture;
-        sportBtn.setAttribute('data-test', `mark-sport-${key}`);
-        sportBtn.onclick = () => toggle(key, 'sport');
-
-        const creBtn = document.createElement('button');
-        creBtn.className = 'mark creatine' + (entry.creatine ? ' active' : '');
-        creBtn.textContent = '💊';
-        creBtn.title = 'Kreatin';
-        creBtn.disabled = isFuture;
-        creBtn.setAttribute('data-test', `mark-creatine-${key}`);
-        creBtn.onclick = () => toggle(key, 'creatine');
-
-        marks.appendChild(sportBtn);
-        marks.appendChild(creBtn);
-        cell.appendChild(marks);
+        if (!isFuture) {
+          cell.onclick = () => onDayClick(key);
+        }
         grid.appendChild(cell);
       }
 
@@ -583,10 +1060,19 @@
 
   // ---------- Veri akışı ----------
   async function refresh({ initial = false } = {}) {
-    if (initial) setLoading(true);
+    if (initial) { setLoading(true); loadVisible(); }
     try {
-      const [entries, stats] = await Promise.all([apiList(), apiStats()]);
+      const [entries, stats, habits] = await Promise.all([
+        apiList(), apiStats(), apiHabits(),
+      ]);
       state.entries = entries;
+      state.habits = habits;
+      // Her habit'in işaretli günlerini paralel çek
+      const logsArr = await Promise.all(habits.map(h => apiHabitLogs(h.id)));
+      state.habitLogs = {};
+      habits.forEach((h, i) => { state.habitLogs[h.id] = new Set(logsArr[i]); });
+
+      renderPalette();
       renderCalendar();
       renderStats(stats);
     } catch (err) {
@@ -596,7 +1082,8 @@
     }
   }
 
-  async function toggle(key, field) {
+  // Spor/kreatin (Entry) gününü toggle eder
+  async function toggleEntry(key, field) {
     const cur = state.entries[key] || { sport: false, creatine: false };
     const next = { sport: cur.sport, creatine: cur.creatine, [field]: !cur[field] };
 
@@ -607,19 +1094,166 @@
       state.entries[key] = next;
     }
     renderCalendar();
+    if (state.selectedDay === key) renderDrawer();
 
     try {
       await apiPut(key, { sport: next.sport, creatine: next.creatine });
-      // İstatistikleri yenile (streak değişmiş olabilir)
       const stats = await apiStats();
       renderStats(stats);
     } catch (err) {
-      // Rollback
       state.entries[key] = cur;
       renderCalendar();
+      if (state.selectedDay === key) renderDrawer();
       toast('Kaydedilemedi: ' + (err.message || ''), 'error');
     }
   }
+
+  // Özel alışkanlığı (HabitLog) o gün toggle eder
+  async function toggleHabitOn(habitId, key) {
+    const set = state.habitLogs[habitId] || (state.habitLogs[habitId] = new Set());
+    const had = set.has(key);
+    // Optimistic
+    if (had) set.delete(key); else set.add(key);
+    renderCalendar();
+    if (state.selectedDay === key) renderDrawer();
+    try {
+      const res = await apiToggleHabit(habitId, key);
+      // Sunucu gerçeğiyle senkronla
+      if (res.done) set.add(key); else set.delete(key);
+      renderCalendar();
+      if (state.selectedDay === key) renderDrawer();
+    } catch (err) {
+      // Rollback
+      if (had) set.add(key); else set.delete(key);
+      renderCalendar();
+      if (state.selectedDay === key) renderDrawer();
+      toast(err.message || 'İşaretlenemedi', 'error');
+    }
+  }
+
+  // ---------- Palet ----------
+  function renderPalette() {
+    const pal = document.getElementById('palette');
+    // hint dışındaki eski item'ları temizle
+    pal.querySelectorAll('.pal-item').forEach(e => e.remove());
+    for (const it of buildItems()) {
+      const vis = isVisible(it.key);
+      const chip = document.createElement('div');
+      chip.className = 'pal-item'
+        + (state.paintKey === it.key ? ' painting' : '')
+        + (vis ? '' : ' hidden-item');
+      chip.setAttribute('data-test', `pal-${it.key}`);
+      chip.title = state.paintKey === it.key
+        ? 'Boyama açık — günlere tıkla, kapatmak için tekrar tıkla'
+        : 'Boyamak için tıkla';
+
+      const emoji = document.createElement('span');
+      emoji.className = 'pal-emoji';
+      emoji.textContent = it.icon || '•';
+      const name = document.createElement('span');
+      name.className = 'pal-name';
+      name.textContent = it.name;
+      chip.appendChild(emoji); chip.appendChild(name);
+
+      // Boyama modu seç/bırak
+      chip.onclick = (e) => {
+        if (e.target.classList.contains('pal-eye')) return;
+        state.paintKey = (state.paintKey === it.key) ? null : it.key;
+        updatePaintUI();
+      };
+
+      // Göz: takvimde göster/gizle
+      const eye = document.createElement('button');
+      eye.className = 'pal-eye';
+      eye.textContent = vis ? '👁' : '🚫';
+      eye.title = vis ? 'Takvimde gizle' : 'Takvimde göster';
+      eye.onclick = (e) => {
+        e.stopPropagation();
+        setVisible(it.key, !isVisible(it.key));
+        renderPalette();
+        renderCalendar();
+      };
+      chip.appendChild(eye);
+      pal.appendChild(chip);
+    }
+    updatePaintHint();
+  }
+
+  function updatePaintUI() {
+    document.body.classList.toggle('paint-active', state.paintKey !== null);
+    renderPalette();
+  }
+  function updatePaintHint() {
+    const hint = document.getElementById('paletteHint');
+    if (state.paintKey) {
+      const it = itemByKey(state.paintKey);
+      hint.innerHTML = `✏️ <b>${it ? it.name : ''}</b> boyama modu açık — günlere tıklayarak işaretle. (Paletten tekrar tıkla = kapat)`;
+    } else {
+      hint.textContent = 'Bir alışkanlık seç → takvimde günlere tıklayarak işaretle. 👁 ile takvimde göster/gizle.';
+    }
+  }
+
+  // ---------- Gün tıklama ----------
+  function onDayClick(key) {
+    if (state.paintKey) {
+      const it = itemByKey(state.paintKey);
+      if (it) it.toggle(key);
+      return;
+    }
+    openDrawer(key);
+  }
+
+  // ---------- Sağ panel (gün detayı) ----------
+  const dayDrawer = document.getElementById('dayDrawer');
+  const dayDrawerBackdrop = document.getElementById('dayDrawerBackdrop');
+
+  function openDrawer(key) {
+    state.selectedDay = key;
+    renderDrawer();
+    renderCalendar();
+    dayDrawer.classList.add('show');
+    dayDrawerBackdrop.classList.add('show');
+  }
+  function closeDrawer() {
+    state.selectedDay = null;
+    dayDrawer.classList.remove('show');
+    dayDrawerBackdrop.classList.remove('show');
+    renderCalendar();
+  }
+  function renderDrawer() {
+    const key = state.selectedDay;
+    if (!key) return;
+    const d = parseKey(key);
+    document.getElementById('drawerTitle').textContent =
+      `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    const list = document.getElementById('drawerList');
+    list.innerHTML = '';
+    const items = buildItems();
+    if (!items.length) {
+      list.innerHTML = '<p class="empty-hint">Henüz alışkanlık yok.</p>';
+      return;
+    }
+    for (const it of items) {
+      const done = it.doneOn(key);
+      const row = document.createElement('div');
+      row.className = 'drawer-item' + (done ? ' done' : '');
+      row.style.borderLeftColor = it.color;
+      row.setAttribute('data-test', `drawer-item-${it.key}`);
+
+      const em = document.createElement('span');
+      em.className = 'di-emoji'; em.textContent = it.icon || '•';
+      const nm = document.createElement('span');
+      nm.className = 'di-name'; nm.textContent = it.name;
+      const ck = document.createElement('span');
+      ck.className = 'di-check'; ck.textContent = done ? '✓' : '';
+
+      row.appendChild(em); row.appendChild(nm); row.appendChild(ck);
+      row.onclick = () => it.toggle(key);
+      list.appendChild(row);
+    }
+  }
+  document.getElementById('drawerCloseBtn').onclick = closeDrawer;
+  dayDrawerBackdrop.onclick = closeDrawer;
 
   // ---------- Navigasyon ----------
   document.getElementById('prevBtn').onclick = () => {
@@ -641,17 +1275,22 @@
 
   // ---------- Tema ----------
   const themeBtn = document.getElementById('themeBtn');
+  const authThemeBtn = document.getElementById('authThemeBtn');
   function applyTheme(t) {
     document.body.setAttribute('data-theme', t);
-    themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+    const icon = t === 'dark' ? '🌙' : '☀️';
+    themeBtn.textContent = icon;
+    if (authThemeBtn) authThemeBtn.textContent = icon;
   }
   applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
-  themeBtn.onclick = () => {
+  function toggleTheme() {
     const cur = document.body.getAttribute('data-theme');
     const next = cur === 'dark' ? 'light' : 'dark';
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
-  };
+  }
+  themeBtn.onclick = toggleTheme;
+  if (authThemeBtn) authThemeBtn.onclick = toggleTheme;
 
   // ---------- Yedek (S3) ----------
   const modal = document.getElementById('backupModal');
@@ -731,8 +1370,400 @@
     refresh();
   };
 
+  // ---------- Giriş / Kayıt akışı ----------
+  const authView = document.getElementById('authView');
+  const appView = document.getElementById('appView');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const userEmailEl = document.getElementById('userEmail');
+
+  const authForm = document.getElementById('authForm');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+  const authSubmit = document.getElementById('authSubmit');
+  const authError = document.getElementById('authError');
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+
+  let authMode = 'login'; // 'login' | 'register'
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    authError.textContent = '';
+    const isLogin = mode === 'login';
+    authSubmit.textContent = isLogin ? 'Giriş Yap' : 'Kayıt Ol';
+    authPassword.setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
+    tabLogin.className = isLogin ? 'today-btn' : 'text-btn';
+    tabRegister.className = isLogin ? 'text-btn' : 'today-btn';
+  }
+  tabLogin.onclick = () => setAuthMode('login');
+  tabRegister.onclick = () => setAuthMode('register');
+
+  function showAuth() {
+    appView.style.display = 'none';
+    logoutBtn.style.display = 'none';
+    userEmailEl.textContent = '';
+    authView.style.display = 'flex';
+  }
+  function showApp(email) {
+    authView.style.display = 'none';
+    appView.style.display = '';
+    logoutBtn.style.display = '';
+    userEmailEl.textContent = email || '';
+  }
+
+  authForm.onsubmit = async (e) => {
+    e.preventDefault();
+    authError.textContent = '';
+    authSubmit.disabled = true;
+    const payload = { email: authEmail.value.trim(), password: authPassword.value };
+    const url = authMode === 'login' ? '/auth/login' : '/auth/register';
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok) {
+        let msg = authMode === 'login' ? 'Giriş başarısız' : 'Kayıt başarısız';
+        if (r.status === 422) {
+          msg = 'Geçerli bir e-posta gir ve şifre en az 8 karakter olsun.';
+        }
+        try {
+          const b = await r.json();
+          if (typeof b.detail === 'string') msg = b.detail;
+        } catch {}
+        authError.textContent = msg;
+        return;
+      }
+      const user = await r.json();
+      authPassword.value = '';
+      showApp(user.email);
+      await refresh({ initial: true });
+    } catch (err) {
+      authError.textContent = 'Sunucuya ulaşılamadı';
+    } finally {
+      authSubmit.disabled = false;
+    }
+  };
+
+  logoutBtn.onclick = async () => {
+    try { await fetch('/auth/logout', { method: 'POST', credentials: 'include' }); } catch {}
+    state.entries = {};
+    state.habits = [];
+    state.habitLogs = {};
+    state.paintKey = null;
+    habitsLoaded = false;
+    measuresLoaded = false;
+    closeDrawer();
+    showAuth();
+  };
+
+  // ---------- Sekmeler ----------
+  let habitsLoaded = false;
+  let measuresLoaded = false;
+
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(t =>
+      t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p =>
+      p.classList.toggle('active', p.id === 'tab' + name.charAt(0).toUpperCase() + name.slice(1)));
+    if (name === 'habits' && !habitsLoaded) { habitsLoaded = true; refreshHabits(); }
+    if (name === 'measure' && !measuresLoaded) { measuresLoaded = true; refreshMeasures(); }
+  }
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => showTab(t.dataset.tab);
+  });
+
+  // ---------- Alışkanlıklar ----------
+  function renderHabits(habits) {
+    const list = document.getElementById('habitList');
+    list.innerHTML = '';
+    if (!habits.length) {
+      list.innerHTML = '<p class="empty-hint">Henüz alışkanlık yok. Aşağıdan ekle.</p>';
+      return;
+    }
+    for (const h of habits) {
+      const card = document.createElement('div');
+      card.className = 'habit-card';
+      card.style.borderLeftColor = h.color;
+      card.setAttribute('data-test', `habit-card-${h.id}`);
+
+      const icon = document.createElement('div');
+      icon.className = 'habit-icon';
+      icon.textContent = h.icon;
+
+      const info = document.createElement('div');
+      info.className = 'habit-info';
+      const nm = document.createElement('div');
+      nm.className = 'habit-name';
+      nm.textContent = h.name;
+      const st = document.createElement('div');
+      st.className = 'habit-streak';
+      st.textContent = h.streak > 0 ? `🔥 ${h.streak} gün` : 'Henüz seri yok';
+      info.appendChild(nm); info.appendChild(st);
+
+      const actions = document.createElement('div');
+      actions.className = 'habit-actions';
+
+      const check = document.createElement('button');
+      check.className = 'habit-check' + (h.done_today ? ' done' : '');
+      check.textContent = h.done_today ? '✓' : '○';
+      check.title = 'Bugün yaptım';
+      check.setAttribute('data-test', `habit-check-${h.id}`);
+      check.onclick = () => toggleHabitToday(h.id);
+
+      const qrBtn = document.createElement('button');
+      qrBtn.className = 'icon-btn';
+      qrBtn.textContent = '🔳';
+      qrBtn.title = 'QR göster';
+      qrBtn.setAttribute('data-test', `habit-qr-${h.id}`);
+      qrBtn.onclick = () => openQr(h);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'icon-btn';
+      delBtn.textContent = '🗑';
+      delBtn.title = 'Sil';
+      delBtn.setAttribute('data-test', `habit-del-${h.id}`);
+      delBtn.onclick = () => deleteHabit(h);
+
+      actions.appendChild(check);
+      actions.appendChild(qrBtn);
+      actions.appendChild(delBtn);
+
+      card.appendChild(icon);
+      card.appendChild(info);
+      card.appendChild(actions);
+      list.appendChild(card);
+    }
+  }
+
+  async function refreshHabits() {
+    try {
+      const habits = await apiHabits();
+      state.habits = habits;
+      // Logları da tazele ki takvim/palet senkron olsun
+      const logsArr = await Promise.all(habits.map(h => apiHabitLogs(h.id)));
+      state.habitLogs = {};
+      habits.forEach((h, i) => { state.habitLogs[h.id] = new Set(logsArr[i]); });
+      renderHabits(habits);
+      renderPalette();
+      renderCalendar();
+    } catch (err) {
+      toast(err.message || 'Alışkanlıklar yüklenemedi', 'error');
+    }
+  }
+
+  async function toggleHabitToday(id) {
+    const key = dateKey(new Date());
+    // Birleşik toggle'ı kullan (takvim + palet + drawer + habits kartı senkron)
+    await toggleHabitOn(id, key);
+    renderHabits(state.habits.map(h => ({
+      ...h,
+      done_today: (state.habitLogs[h.id] || new Set()).has(dateKey(new Date())),
+    })));
+  }
+
+  async function deleteHabit(h) {
+    if (!confirm(`"${h.name}" alışkanlığı ve tüm kayıtları silinsin mi?`)) return;
+    try {
+      await apiDeleteHabit(h.id);
+      if (state.paintKey === 'habit:' + h.id) state.paintKey = null;
+      await refreshHabits();
+      toast('Silindi');
+    } catch (err) {
+      toast(err.message || 'Silinemedi', 'error');
+    }
+  }
+
+  document.getElementById('habitForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('habitName').value.trim();
+    if (!name) return;
+    const payload = {
+      name,
+      icon: document.getElementById('habitIcon').value.trim() || '✅',
+      color: document.getElementById('habitColor').value,
+    };
+    try {
+      await apiCreateHabit(payload);
+      document.getElementById('habitName').value = '';
+      document.getElementById('habitIcon').value = '✅';
+      await refreshHabits();
+      toast('Eklendi');
+    } catch (err) {
+      toast(err.message || 'Eklenemedi', 'error');
+    }
+  };
+
+  // ---------- QR modal ----------
+  const qrModal = document.getElementById('qrModal');
+  let qrHabitId = null;
+
+  async function openQr(h) {
+    qrHabitId = h.id;
+    document.getElementById('qrTitle').textContent = `${h.icon} ${h.name} — QR`;
+    document.getElementById('qrImg').src = `/habits/${h.id}/qr.png?t=${Date.now()}`;
+    document.getElementById('qrUrl').textContent = 'Yükleniyor…';
+    try {
+      // Idempotent: qr.png ile aynı token; sadece linki ekranda göstermek için.
+      const res = await apiIssueToken(h.id);
+      document.getElementById('qrUrl').textContent = res.url;
+    } catch {
+      document.getElementById('qrUrl').textContent = '(link alınamadı)';
+    }
+    qrModal.classList.add('show');
+  }
+
+  document.getElementById('qrCloseBtn').onclick = () => qrModal.classList.remove('show');
+  qrModal.onclick = (e) => { if (e.target === qrModal) qrModal.classList.remove('show'); };
+
+  document.getElementById('qrCopyBtn').onclick = async () => {
+    const url = document.getElementById('qrUrl').textContent;
+    try { await navigator.clipboard.writeText(url); toast('Link kopyalandı'); }
+    catch { toast('Kopyalanamadı', 'error'); }
+  };
+
+  document.getElementById('qrRotateBtn').onclick = async () => {
+    if (qrHabitId == null) return;
+    if (!confirm('Eski QR geçersiz olacak ve yeni QR üretilecek. Devam?')) return;
+    try {
+      const res = await apiRotateToken(qrHabitId);
+      document.getElementById('qrImg').src = `/habits/${qrHabitId}/qr.png?t=${Date.now()}`;
+      document.getElementById('qrUrl').textContent = res.url;
+      toast('Yeni QR üretildi');
+    } catch (err) {
+      toast(err.message || 'Yenilenemedi', 'error');
+    }
+  };
+
+  document.getElementById('qrRevokeBtn').onclick = async () => {
+    if (qrHabitId == null) return;
+    if (!confirm('Bu QR/token iptal edilecek. Devam?')) return;
+    try {
+      await apiRevokeToken(qrHabitId);
+      qrModal.classList.remove('show');
+      toast('QR iptal edildi');
+    } catch (err) {
+      toast(err.message || 'İptal edilemedi', 'error');
+    }
+  };
+
+  // ---------- Ölçüler ----------
+  const MEASURE_FIELDS = [
+    ['weight_kg', 'mWeight'], ['waist_cm', 'mWaist'], ['chest_cm', 'mChest'],
+    ['arm_cm', 'mArm'], ['body_fat_pct', 'mFat'],
+  ];
+
+  function fmt(v) { return (v === null || v === undefined) ? '—' : v; }
+
+  function renderMeasures(rows) {
+    const body = document.getElementById('measureBody');
+    const empty = document.getElementById('measureEmpty');
+    const trend = document.getElementById('weightTrend');
+    body.innerHTML = '';
+    if (!rows.length) {
+      empty.style.display = 'block';
+      trend.textContent = '';
+      return;
+    }
+    empty.style.display = 'none';
+
+    // En yeni üstte
+    const sorted = [...rows].sort((a, b) => (a.date < b.date ? 1 : -1));
+    for (const m of sorted) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td>${m.date}</td><td>${fmt(m.weight_kg)}</td><td>${fmt(m.waist_cm)}</td>` +
+        `<td>${fmt(m.chest_cm)}</td><td>${fmt(m.arm_cm)}</td><td>${fmt(m.body_fat_pct)}</td>`;
+      const td = document.createElement('td');
+      const del = document.createElement('button');
+      del.className = 'row-del';
+      del.textContent = '🗑';
+      del.title = 'Sil';
+      del.setAttribute('data-test', `measure-del-${m.date}`);
+      del.onclick = () => deleteMeasure(m.date);
+      td.appendChild(del);
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+
+    // Kilo trendi: son iki kilo ölçümünün farkı
+    const weights = sorted.filter(m => m.weight_kg !== null && m.weight_kg !== undefined);
+    if (weights.length >= 2) {
+      const diff = +(weights[0].weight_kg - weights[1].weight_kg).toFixed(1);
+      if (diff === 0) {
+        trend.innerHTML = `Kilo sabit (${weights[0].weight_kg} kg)`;
+      } else {
+        const cls = diff < 0 ? 'down' : 'up';
+        const arrow = diff < 0 ? '▼' : '▲';
+        trend.innerHTML = `Son değişim: <span class="${cls}">${arrow} ${Math.abs(diff)} kg</span> → ${weights[0].weight_kg} kg`;
+      }
+    } else if (weights.length === 1) {
+      trend.textContent = `Güncel kilo: ${weights[0].weight_kg} kg`;
+    } else {
+      trend.textContent = '';
+    }
+  }
+
+  async function refreshMeasures() {
+    try {
+      renderMeasures(await apiMeasurements());
+    } catch (err) {
+      toast(err.message || 'Ölçüler yüklenemedi', 'error');
+    }
+  }
+
+  async function deleteMeasure(dayKey) {
+    if (!confirm(`${dayKey} ölçüsü silinsin mi?`)) return;
+    try {
+      await apiDeleteMeasurement(dayKey);
+      await refreshMeasures();
+      toast('Silindi');
+    } catch (err) {
+      toast(err.message || 'Silinemedi', 'error');
+    }
+  }
+
+  document.getElementById('measureForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const dayKey = document.getElementById('mDate').value;
+    if (!dayKey) { toast('Tarih seçin', 'error'); return; }
+    const payload = {};
+    let any = false;
+    for (const [field, elId] of MEASURE_FIELDS) {
+      const v = document.getElementById(elId).value;
+      if (v !== '') { payload[field] = parseFloat(v); any = true; }
+      else { payload[field] = null; }
+    }
+    if (!any) { toast('En az bir değer girin', 'error'); return; }
+    try {
+      await apiPutMeasurement(dayKey, payload);
+      for (const [, elId] of MEASURE_FIELDS) document.getElementById(elId).value = '';
+      await refreshMeasures();
+      toast('Kaydedildi');
+    } catch (err) {
+      toast(err.message || 'Kaydedilemedi', 'error');
+    }
+  };
+
+  // Ölçü tarihini bugüne ayarla
+  document.getElementById('mDate').value = dateKey(new Date());
+
   // ---------- İlk yükleme ----------
-  refresh({ initial: true });
+  (async function init() {
+    setAuthMode('login');
+    try {
+      const r = await fetch('/auth/me', { credentials: 'include' });
+      if (r.ok) {
+        const user = await r.json();
+        showApp(user.email);
+        await refresh({ initial: true });
+        return;
+      }
+    } catch {}
+    showAuth();
+  })();
 </script>
 </body>
 </html>

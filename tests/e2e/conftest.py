@@ -25,6 +25,9 @@ def live_server(tmp_path_factory) -> Iterator[str]:
         **os.environ,
         "DATABASE_URL": f"sqlite:///{db_path}",
         "S3_ENDPOINT_URL": "http://localhost:4566",
+        # E2E HTTP üzerinden çalışır; secure cookie aksi halde set edilmez.
+        "COOKIE_SECURE": "false",
+        "JWT_SECRET": "e2e-test-secret",
     }
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "src.main:app", "--host", "127.0.0.1", "--port", str(port)],

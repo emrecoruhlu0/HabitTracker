@@ -32,6 +32,11 @@ env/
 node_modules/
 .k6-results/
 
+# Secrets — asla commit'lenmez (örnek için .env.example kullan)
+.env
+.env.*
+!.env.example
+
 # Course material (kept locally only)
 *.pdf
 !docs/final-report.pdf

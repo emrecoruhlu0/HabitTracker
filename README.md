@@ -4,17 +4,21 @@ Spor ve kreatin alışkanlık takip mikroservisi. **Bulut Mimarilerinde Test Mü
 
 > İlk prototip (vanilla HTML + localStorage) [`legacy-html`](https://github.com/emrecoruhlu0/HabitTracker/tree/legacy-html) branch'inde duruyor. Bu branch, şartnamenin gerektirdiği FastAPI + DevOps pipeline sürümüdür.
 
+**🔗 Canlı:** https://tracker.avesitesi.xyz
+**🎬 Demo videosu:** _(yedek — buraya Drive/YouTube linki yapıştır)_
+
 ## Mimari
 
-- **Servis:** FastAPI (Python 3.11)
-- **DB:** SQLite (lokal) / PostgreSQL (compose + CI)
+- **Servis:** FastAPI (Python 3.13) + email/şifre auth (bcrypt + JWT httpOnly cookie)
+- **DB:** SQLite (lokal) / PostgreSQL 16 (compose + CI + prod) + Alembic migration
 - **Storage:** AWS S3 (LocalStack) — JSON yedek için
-- **Container:** Multi-stage Docker
-- **Orchestration:** Kubernetes (Minikube) + Helm
-- **CI/CD:** GitHub Actions
-- **Test:** Pytest, Testcontainers, Factory Boy + Faker, Postman/Newman, Playwright
-- **Monitoring:** Prometheus + Grafana
-- **Tracing:** OpenTelemetry + Jaeger
+- **Container:** Multi-stage Docker (non-root runtime)
+- **Deploy:** VDS Docker (Cloudflare + nginx + certbot) · `vds-deploy` otomasyonu
+- **Orchestration (bonus):** Kubernetes manifestleri + Helm chart (repoda; canlıda kullanılmıyor)
+- **CI/CD:** GitHub Actions (lint → test → newman → build)
+- **Test:** Pytest, Testcontainers, Factory Boy + Faker, Postman/Newman, Playwright — **%94.88 coverage**
+- **Monitoring:** Prometheus + Grafana (3 panel)
+- **Tracing:** OpenTelemetry + Jaeger (bonus)
 - **Performans:** k6
 
 ## Domain

@@ -23,6 +23,17 @@ def calc_creatine_streak(entries: Iterable[Entry], today: date) -> int:
     return streak
 
 
+def habit_current_streak(logged_dates: Iterable[date], today: date) -> int:
+    """Bugünden geriye doğru ardışık işaretli gün sayısı (generic alışkanlık)."""
+    done = set(logged_dates)
+    streak = 0
+    cursor = today
+    while cursor in done:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
+
+
 def _week_start(d: date) -> date:
     """Pazartesi'yi haftanın başı kabul eder."""
     return d - timedelta(days=d.weekday())

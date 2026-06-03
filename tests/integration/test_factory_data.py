@@ -6,7 +6,7 @@ from tests.factories import EntryFactory
 pytestmark = pytest.mark.integration
 
 
-def test_factory_persists_entries(db_session):
+def test_factory_persists_entries(db_session, test_user):
     """Factory Boy + Faker ile üretilen entry'leri DB'ye yazıp okuyabiliyoruz."""
     used_dates = set()
     for _ in range(20):
@@ -16,12 +16,13 @@ def test_factory_persists_entries(db_session):
         used_dates.add(candidate.date)
         repo.upsert_entry(
             db_session,
+            test_user.id,
             candidate.date,
             sport=candidate.sport,
             creatine=candidate.creatine,
         )
 
-    rows = repo.list_entries(db_session)
+    rows = repo.list_entries(db_session, test_user.id)
     # Bazıları (sport=False & creatine=False) silinmiş olabilir.
     assert len(rows) <= len(used_dates)
     for r in rows:

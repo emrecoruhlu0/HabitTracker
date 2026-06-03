@@ -1,0 +1,36 @@
+flowchart TB
+    User[Kullanici / Browser]
+
+    subgraph Edge["Edge / TLS"]
+        CF[Cloudflare Full SSL]
+        NG[nginx + certbot - tracker.avesitesi.xyz]
+    end
+
+    subgraph VDS["VDS - Docker shared-db network"]
+        App[FastAPI container - sporkreatin-app 5001 to 8000]
+        PG[(PostgreSQL 16 - merkezi container)]
+    end
+
+    subgraph Obs["Observability - opsiyonel/bonus"]
+        Prom[Prometheus /metrics]
+        Graf[Grafana - 3 panel]
+        Jaeger[Jaeger - OTel trace]
+    end
+
+    subgraph CI["CI/CD - GitHub Actions"]
+        GH[lint - test - newman - build]
+    end
+
+    Deploy[vds-deploy MCP - build/aktar/container/nginx+SSL]
+
+    User -->|HTTPS| CF
+    CF -->|443 origin-cert| NG
+    NG -->|reverse proxy 5001| App
+    App -->|JWT httpOnly cookie| User
+    App --> PG
+    App -.metrics.-> Prom
+    Prom --> Graf
+    App -.traces.-> Jaeger
+
+    GH -. image .-> Deploy
+    Deploy -->|deploy| VDS

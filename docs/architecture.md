@@ -1,66 +1,61 @@
 # Mimari Diyagram (kaynak)
 
-> `docs/architecture.png` yerine geçici metin tasvir. PNG çıktısı için Excalidraw / draw.io / Mermaid kullanın ve repo'ya `architecture.png` olarak ekleyin.
+> PNG çıktısı için bu dosyadaki Mermaid bloğunu https://mermaid.live adresine
+> yapıştır → **Actions → PNG** ile indir → repoya `docs/architecture.png` olarak ekle.
 
 ## Mermaid kaynak (mermaid.live üzerinde render edilebilir)
 
 ```mermaid
-flowchart LR
-    User[Kullanıcı / Browser]
+flowchart TB
+    User[Kullanici / Browser]
 
-    subgraph K8s["Kubernetes (Minikube)"]
-        direction TB
-        Service[Service\n(NodePort 30080)]
-        subgraph Deploy[Deployment - 2 replika]
-            App1[FastAPI Pod 1]
-            App2[FastAPI Pod 2]
-        end
-        CM[ConfigMap]
-        Sec[Secret]
+    subgraph Edge["Edge / TLS"]
+        CF[Cloudflare\nFull SSL]
+        NG[nginx + certbot\ntracker.avesitesi.xyz]
     end
 
-    subgraph Data["Veri Katmanı"]
-        PG[(PostgreSQL)]
-        S3[(LocalStack S3)]
+    subgraph VDS["VDS - Docker (shared-db network)"]
+        App[FastAPI container\nsporkreatin-app :5001 -> :8000]
+        PG[(PostgreSQL 16\nmerkezi container)]
     end
 
-    subgraph Obs["Observability"]
-        Prom[Prometheus]
-        Graf[Grafana]
-        Jaeger[Jaeger - OTel]
+    subgraph Obs["Observability (opsiyonel/bonus)"]
+        Prom[Prometheus /metrics]
+        Graf[Grafana - 3 panel]
+        Jaeger[Jaeger - OTel trace]
     end
 
-    subgraph CI["CI/CD"]
-        GH[GitHub Actions]
+    subgraph CI["CI/CD - GitHub Actions"]
+        GH[lint -> test -> newman -> build]
     end
 
-    User -->|HTTP| Service
-    Service --> App1
-    Service --> App2
-    App1 --> PG
-    App2 --> PG
-    App1 --> S3
-    App2 --> S3
-    CM -.envFrom.-> App1
-    Sec -.envFrom.-> App1
+    Deploy[vds-deploy MCP\nbuild -> aktar -> container -> nginx+SSL]
 
-    App1 -.metrics.-> Prom
-    App2 -.metrics.-> Prom
+    User -->|HTTPS| CF
+    CF -->|443 origin-cert| NG
+    NG -->|reverse proxy :5001| App
+    App -->|JWT httpOnly cookie ile oturum| User
+    App --> PG
+    App -.metrics.-> Prom
     Prom --> Graf
-    App1 -.traces.-> Jaeger
-    App2 -.traces.-> Jaeger
+    App -.traces OTEL_ENABLED.-> Jaeger
 
-    GH -->|build & deploy| K8s
+    GH -. image .-> Deploy
+    Deploy -->|deploy| VDS
 ```
 
 ## Katmanlar
 
 | Katman | Bileşen | Sorumluluk |
 |---|---|---|
-| Edge | NodePort Service | Cluster girişi |
-| Compute | 2× FastAPI Pod | REST API + UI |
-| Veri | PostgreSQL | Entry CRUD |
-| Storage | LocalStack S3 | JSON yedek |
-| Telemetri | Prometheus + Grafana | Metrik & dashboard |
-| Tracing | Jaeger + OTel | Distributed trace |
-| Pipeline | GitHub Actions | lint → test → build → deploy → smoke |
+| Edge | Cloudflare + nginx | TLS sonlandırma, reverse proxy |
+| Compute | FastAPI container | REST API + Jinja2 UI + auth |
+| Veri | PostgreSQL (merkezi) | User + Entry CRUD, kullanıcı-izole |
+| Telemetri | Prometheus + Grafana | Metrik & 3 panel |
+| Tracing | Jaeger + OTel | Distributed trace (OTEL_ENABLED ile) |
+| Pipeline | GitHub Actions | lint → test → newman → build |
+| Deploy | vds-deploy MCP | build → aktar → container → nginx + SSL |
+
+> **Not:** `k8s/` (Deployment + Service + ConfigMap + Secret) ve `helm/` manifestleri
+> repoda bonus olarak duruyor; canlı deploy VDS Docker ile yapılıyor (sadelik + maliyet).
+> Migration container açılışında `docker-entrypoint.sh` → `alembic upgrade head` ile otomatik koşar.

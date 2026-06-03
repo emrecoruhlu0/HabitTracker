@@ -78,3 +78,77 @@ def test_upsert_empty_removes_record(client):
     client.put(f"/entries/{day}", json={"sport": False, "creatine": False})
     res = client.get("/entries")
     assert all(e["date"] != day for e in res.json())
+
+
+# --- Auth -------------------------------------------------------------------
+
+
+def test_protected_requires_auth(anon_client):
+    """Oturumsuz erişim 401 döner."""
+    assert anon_client.get("/entries").status_code == 401
+    assert anon_client.get("/stats").status_code == 401
+    assert anon_client.put("/entries/2026-05-17", json={"sport": True}).status_code == 401
+
+
+def test_register_login_logout_flow(anon_client):
+    # Kayıt -> cookie set edilir, korumalı endpoint erişilebilir
+    r = anon_client.post(
+        "/auth/register", json={"email": "flow@test.com", "password": "password123"}
+    )
+    assert r.status_code == 201
+    assert r.json()["email"] == "flow@test.com"
+    assert anon_client.get("/auth/me").status_code == 200
+    assert anon_client.get("/entries").status_code == 200
+
+    # Çıkış -> cookie silinir
+    assert anon_client.post("/auth/logout").status_code == 204
+    assert anon_client.get("/auth/me").status_code == 401
+
+    # Tekrar giriş
+    r = anon_client.post(
+        "/auth/login", json={"email": "flow@test.com", "password": "password123"}
+    )
+    assert r.status_code == 200
+    assert anon_client.get("/auth/me").status_code == 200
+
+
+def test_duplicate_email_rejected(anon_client):
+    anon_client.post(
+        "/auth/register", json={"email": "dup@test.com", "password": "password123"}
+    )
+    anon_client.post("/auth/logout")
+    r = anon_client.post(
+        "/auth/register", json={"email": "dup@test.com", "password": "password123"}
+    )
+    assert r.status_code == 400
+
+
+def test_wrong_password_rejected(anon_client):
+    anon_client.post(
+        "/auth/register", json={"email": "wp@test.com", "password": "password123"}
+    )
+    anon_client.post("/auth/logout")
+    r = anon_client.post(
+        "/auth/login", json={"email": "wp@test.com", "password": "wrong-password"}
+    )
+    assert r.status_code == 401
+
+
+def test_short_password_rejected(anon_client):
+    r = anon_client.post(
+        "/auth/register", json={"email": "short@test.com", "password": "short"}
+    )
+    assert r.status_code == 422  # pydantic min_length
+
+
+def test_entries_isolated_between_users(make_client):
+    """A kullanıcısının verisi B kullanıcısına görünmez."""
+    alice = make_client("alice@api.com")
+    bob = make_client("bob@api.com")
+
+    alice.put("/entries/2026-05-17", json={"sport": True, "creatine": True})
+
+    assert len(alice.get("/entries").json()) == 1
+    assert len(bob.get("/entries").json()) == 0
+    bob_view = bob.get("/entries/2026-05-17").json()
+    assert bob_view == {"date": "2026-05-17", "sport": False, "creatine": False}

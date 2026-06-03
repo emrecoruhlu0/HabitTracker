@@ -28,7 +28,11 @@ RUN pip install --prefix=/install \
         "opentelemetry-sdk>=1.23.0" \
         "opentelemetry-instrumentation-fastapi>=0.44b0" \
         "opentelemetry-instrumentation-sqlalchemy>=0.44b0" \
-        "opentelemetry-exporter-otlp>=1.23.0"
+        "opentelemetry-exporter-otlp>=1.23.0" \
+        "bcrypt>=4.0.0" \
+        "python-jose[cryptography]>=3.3.0" \
+        "email-validator>=2.0.0" \
+        "alembic>=1.13.0"
 
 # ============ Stage 2: runtime ============
 FROM python:3.11-slim AS runtime
@@ -47,6 +51,10 @@ WORKDIR /app
 
 COPY --from=builder /install /install
 COPY src/ ./src/
+COPY alembic/ ./alembic/
+COPY alembic.ini ./
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 USER app
 EXPOSE 8000
@@ -54,4 +62,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
     CMD curl -fsS http://localhost:8000/health || exit 1
 
+# Entrypoint önce DB migration'larını uygular, sonra uvicorn'u başlatır.
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
