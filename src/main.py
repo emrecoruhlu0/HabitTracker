@@ -37,7 +37,7 @@ def health() -> dict[str, str]:
 def index(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
     entries = repo.list_entries(db)
     return templates.TemplateResponse(
-        "index.html", {"request": request, "entries": entries}
+        request, "index.html", {"entries": entries}
     )
 
 
